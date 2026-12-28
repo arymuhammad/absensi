@@ -10,6 +10,7 @@ import '../../../../data/helper/time_service.dart';
 import '../../../../data/model/login_model.dart';
 import '../../../../data/model/visit_model.dart';
 import '../../../../services/service_api.dart';
+import '../../../home/controllers/home_controller.dart';
 import '../../controllers/absen_controller.dart';
 
 // final absC = Get.find<AbsenController>();
@@ -18,8 +19,10 @@ Future<DbResult> visitIn({
   required AbsenController controller,
   required double latitude,
   required double longitude,
-  required bool isDark
+  required bool isDark,
 }) async {
+  
+  final homeC = Get.find<HomeController>();
   bool insertSuccess = false;
 
   try {
@@ -32,7 +35,6 @@ Future<DbResult> visitIn({
 
     final visitLocation = resolveVisitLocation(dataUser, controller);
 
-    
     if (visitLocation.trim().isEmpty) {
       failedDialog(Get.context, "Error", "Visit location tidak boleh kosong");
       return DbResult(success: false, message: "Empty visit location");
@@ -80,7 +82,7 @@ Future<DbResult> visitIn({
         type: DialogType.info,
         title: 'INFO',
         btnOkOnPress: () => Get.back(),
-        isDark: isDark
+        isDark: isDark,
       );
       return DbResult(success: false, message: "You have checked in today");
     }
@@ -216,11 +218,11 @@ Future<DbResult> visitIn({
       type: DialogType.warning,
       title: 'Warning',
       btnOkOnPress: () {
-        auth.selectedMenu(0);
+        homeC.selectedMenu(0);
         Future.delayed(const Duration(milliseconds: 300));
         Get.back();
       },
-      isDark: isDark
+      isDark: isDark,
     );
 
     return DbResult(success: true, message: "Check in success");

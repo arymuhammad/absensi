@@ -1,7 +1,11 @@
+import 'package:absensi/app/data/helper/custom_dialog.dart';
 import 'package:absensi/app/data/helper/db_result.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../data/model/login_model.dart';
+import '../../../../data/model/user_doc_check_model.dart';
 import '../../controllers/absen_controller.dart';
 import '../widget/check_in.dart';
 import '../widget/check_out.dart';
@@ -10,6 +14,7 @@ import '../widget/visit_out.dart';
 
 class AbsenUseCase {
   Future<DbResult> handleAction({
+    required BuildContext context,
     required Data data,
     required AbsenController controller,
     required bool isDark,
@@ -37,6 +42,20 @@ class AbsenUseCase {
         if (visitType == "Research and Development" &&
             controller.rndLoc.text.isEmpty) {
           return DbResult.error("Please fill in the location");
+        }
+
+        // Validasi dokumen user
+        final validation = await _validateUserDocuments(
+          // ignore: use_build_context_synchronously
+          context: context,
+          data: data,
+          controller: controller,
+          isDark: isDark,
+          action: sts,
+        );
+
+        if (validation != null) {
+          return validation;
         }
 
         if (sts == "Check In") {
@@ -69,6 +88,19 @@ class AbsenUseCase {
           return DbResult.error("Please select absence shift first");
         }
 
+        final validation = await _validateUserDocuments(
+          // ignore: use_build_context_synchronously
+          context: context,
+          data: data,
+          controller: controller,
+          isDark: isDark,
+          action: sts,
+        );
+
+        if (validation != null) {
+          return validation;
+        }
+
         if (sts == "Check In") {
           final result = await checkIn(
             data,
@@ -93,8 +125,68 @@ class AbsenUseCase {
       }
 
       return DbResult.success();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[ACTION ERROR] $e');
+      debugPrint('[ACTION STACK] $stackTrace');
+
       return DbResult.error("Terjadi kesalahan: ${e.toString()}");
     }
   }
+}
+
+Future<DbResult?> _validateUserDocuments({
+  required BuildContext context,
+  required Data data,
+  required AbsenController controller,
+  required bool isDark,
+  required String action,
+}) async {
+  // HO000 tidak membutuhkan validasi dokumen.
+  if (data.kodeCabang == "HO000") {
+    return null;
+  }
+
+  // Tampilkan loading.
+  loadingDialog('reviewing user documents', '', isDark);
+
+  UserDocCheckModel? response;
+
+  try {
+    response = await controller.checkDokumen(data.id ?? '');
+  } finally {
+    // Tutup loading setelah API selesai.
+    if (Get.isDialogOpen ?? false) {
+      Get.back();
+    }
+  }
+
+  if (response == null) {
+    return DbResult.error("Gagal memeriksa dokumen user.");
+  }
+
+  // Dokumen lengkap, proses boleh dilanjutkan.
+  if (response.success) {
+    return null;
+  }
+
+  // Format daftar dokumen yang belum lengkap.
+  final dokumen = response.message
+      .replaceFirst('Dokumen belum lengkap:', '')
+      .trim()
+      .split('\n')
+      .where((e) => e.trim().isNotEmpty)
+      .map((e) => '• ${e.trim()}')
+      .join('\n');
+
+  // Tampilkan pesan error.
+  failedDialog(
+    // ignore: use_build_context_synchronously
+    context,
+    'ERROR',
+    '$action belum dapat dilanjutkan.\n'
+        'Mohon lengkapi dokumen berikut:\n'
+        '$dokumen',
+  );
+
+  return DbResult.error(response.message);
 }

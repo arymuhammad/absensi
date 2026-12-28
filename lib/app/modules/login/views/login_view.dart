@@ -2,14 +2,13 @@
 import 'package:absensi/app/data/helper/const.dart';
 import 'package:absensi/app/data/helper/db_helper.dart';
 import 'package:absensi/app/data/helper/custom_dialog.dart';
-import 'package:absensi/app/modules/profil/views/verifikasi_update_password.dart';
+import 'package:absensi/app/modules/profil/views/widget/verifikasi_update_password.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:icons_flutter/icons_flutter.dart';
-import '../../shared/container_main_color.dart';
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {

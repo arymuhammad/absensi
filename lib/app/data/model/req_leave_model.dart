@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class ReqLeaveModel {
   late String? uid;
   late String? idUser;
@@ -64,35 +66,35 @@ class ReqLeaveModel {
   });
 
   ReqLeaveModel.fromJson(Map<String, dynamic> json) {
-    uid = json['uid'];
-    idUser = json['id_user'];
-    nama = json['nama'];
-    cabang = json['kode_cabang'];
-    namaCabang = json['nama_cabang'];
-    levelId = json['level'] ?? '';
-    namaLevel = json['levelMain'] ?? '';
-    parentId = json['parent_id'] ?? '';
-    jenisCuti = json['jenis_cuti'];
-    tgl1 = json['tanggal_mulai'];
-    tgl2 = json['tanggal_selesai'];
-    jumlahCuti = json['jumlah_cuti'];
-    alasan = json['alasan_cuti'];
-    alamat = json['alamat'];
-    telp = json['telp'];
-    idUserPengganti = json['id_user_pengganti'];
-    userPengganti = json['user_pengganti'] ?? '';
-    levelUserPengganti = json['levelPengganti'] ?? '';
-    acc1 = json['acc_1'];
-    namaAcc1 = json['nama_acc_1'];
-    acc2 = json['acc_2'];
-    namaAcc2 = json['nama_acc_2'];
-    acc3 = json['acc_3'];
-    namaAcc3 = json['nama_acc_3'];
-    acc4 = json['acc_4'];
-    namaAcc4 = json['nama_acc_4'];
-    status = json['status'];
-    tglBuat = json['tgl_buat'];
-    sign = json['sign'];
-    attachFile = json['attach_file'];
+    uid = jsonNullableString(json['uid']);
+    idUser = jsonNullableString(json['id_user']);
+    nama = jsonNullableString(json['nama']);
+    cabang = jsonNullableString(json['kode_cabang']);
+    namaCabang = jsonNullableString(json['nama_cabang']);
+    levelId = jsonString(json['level'] ?? '');
+    namaLevel = jsonString(json['levelMain'] ?? '');
+    parentId = jsonString(json['parent_id'] ?? '');
+    jenisCuti = jsonNullableString(json['jenis_cuti']);
+    tgl1 = jsonNullableString(json['tanggal_mulai']);
+    tgl2 = jsonNullableString(json['tanggal_selesai']);
+    jumlahCuti = jsonNullableString(json['jumlah_cuti']);
+    alasan = jsonNullableString(json['alasan_cuti']);
+    alamat = jsonNullableString(json['alamat']);
+    telp = jsonNullableString(json['telp']);
+    idUserPengganti = jsonNullableString(json['id_user_pengganti']);
+    userPengganti = jsonString(json['user_pengganti'] ?? '');
+    levelUserPengganti = jsonString(json['levelPengganti'] ?? '');
+    acc1 = jsonNullableString(json['acc_1']);
+    namaAcc1 = jsonNullableString(json['nama_acc_1']);
+    acc2 = jsonNullableString(json['acc_2']);
+    namaAcc2 = jsonNullableString(json['nama_acc_2']);
+    acc3 = jsonNullableString(json['acc_3']);
+    namaAcc3 = jsonNullableString(json['nama_acc_3']);
+    acc4 = jsonNullableString(json['acc_4']);
+    namaAcc4 = jsonNullableString(json['nama_acc_4']);
+    status = jsonNullableString(json['status']);
+    tglBuat = jsonNullableString(json['tgl_buat']);
+    sign = jsonNullableString(json['sign']);
+    attachFile = jsonNullableString(json['attach_file']);
   }
 }

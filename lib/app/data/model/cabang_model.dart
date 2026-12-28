@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class Cabang {
   String? kodeCabang;
   String? namaCabang;
@@ -18,13 +20,13 @@ class Cabang {
   });
 
   Cabang.fromJson(Map<String, dynamic> json) {
-    kodeCabang = json['kode_cabang'];
-    namaCabang = json['nama_cabang'];
-    brandCabang = json['brand_cabang'];
-    lat = json['lat'];
-    long = json['long'];
-    cvrArea = json['area_coverage'].toString();
-    cvrAreaQR = json['area_coverage_qr'].toString();
+    kodeCabang = jsonNullableString(json['kode_cabang']);
+    namaCabang = jsonNullableString(json['nama_cabang']);
+    brandCabang = jsonNullableString(json['brand_cabang']);
+    lat = jsonNullableString(json['lat']);
+    long = jsonNullableString(json['long']);
+    cvrArea = jsonNullableString(json['area_coverage']);
+    cvrAreaQR = jsonNullableString(json['area_coverage_qr']);
   }
 
   Map<String, dynamic> toJson() {

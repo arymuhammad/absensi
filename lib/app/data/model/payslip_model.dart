@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class PayslipModel {
   late String? periode;
   late String? empId;
@@ -54,30 +56,30 @@ class PayslipModel {
   });
 
   PayslipModel.fromJson(Map<String, dynamic> json) {
-    periode = json['periode'];
-    empId = json['emp_id'];
-    empName = json['emp_name'];
-    empStat = json['emp_stat'];
-    position = json['position'];
-    joinDate = json['join_date'];
-    totalWorkDay = json['total_work_days'];
-    basicSalary = json['basic_salary'];
-    refund = json['refund'];
-    allowance = json['allowance'];
-    bpjs = json['bpjs'];
-    totalLate = json['total_late'];
-    lateCut = json['late_cut'];
-    totalAbsent = json['total_absent'];
-    absentCut = json['absent_cut'];
-    totalSick = json['total_sick'];
-    sickCut = json['sick_cut'];
-    totalClearance = json['total_clearance'];
-    clearanceCut = json['clearance_cut'];
-    customCutName = json['cst_cut_name'];
-    totalCustomCut = json['total_cst_cut'];
-    totalReceipts = json['total_receipts'];
-    totalCut = json['total_cut'];
-    totalReceivedByEmp = json['total_received_by_emp'];
-    createdAt = json['created_at'];
+    periode = jsonNullableString(json['periode']);
+    empId = jsonNullableString(json['emp_id']);
+    empName = jsonNullableString(json['emp_name']);
+    empStat = jsonNullableString(json['emp_stat']);
+    position = jsonNullableString(json['position']);
+    joinDate = jsonNullableString(json['join_date']);
+    totalWorkDay = jsonNullableString(json['total_work_days']);
+    basicSalary = jsonNullableString(json['basic_salary']);
+    refund = jsonNullableString(json['refund']);
+    allowance = jsonNullableString(json['allowance']);
+    bpjs = jsonNullableString(json['bpjs']);
+    totalLate = jsonNullableString(json['total_late']);
+    lateCut = jsonNullableString(json['late_cut']);
+    totalAbsent = jsonNullableString(json['total_absent']);
+    absentCut = jsonNullableString(json['absent_cut']);
+    totalSick = jsonNullableString(json['total_sick']);
+    sickCut = jsonNullableString(json['sick_cut']);
+    totalClearance = jsonNullableString(json['total_clearance']);
+    clearanceCut = jsonNullableString(json['clearance_cut']);
+    customCutName = jsonNullableString(json['cst_cut_name']);
+    totalCustomCut = jsonNullableString(json['total_cst_cut']);
+    totalReceipts = jsonNullableString(json['total_receipts']);
+    totalCut = jsonNullableString(json['total_cut']);
+    totalReceivedByEmp = jsonNullableString(json['total_received_by_emp']);
+    createdAt = jsonNullableString(json['created_at']);
   }
 }

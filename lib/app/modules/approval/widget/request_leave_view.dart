@@ -112,8 +112,8 @@ class RequestLeaveView extends GetView<LeaveController> {
                     ),
                     color:
                         isDark
-                            ? const Color(0xFF1E293B).withOpacity(0.78)
-                            : Colors.white.withOpacity(0.82),
+                            ? const Color(0xFF1E293B).withValues(alpha: 0.78)
+                            : Colors.white.withValues(alpha: 0.82),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
@@ -141,8 +141,8 @@ class RequestLeaveView extends GetView<LeaveController> {
                   ),
                   color:
                       isDark
-                          ? const Color(0xFF1E293B).withOpacity(0.78)
-                          : Colors.white.withOpacity(0.82),
+                          ? const Color(0xFF1E293B).withValues(alpha: 0.78)
+                          : Colors.white.withValues(alpha: 0.82),
                   elevation: 4,
                   child: ListView(
                     children: [
@@ -275,7 +275,7 @@ class RequestLeaveView extends GetView<LeaveController> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: color.withOpacity(.1),
+                                  color: color.withValues(alpha: .1),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -344,13 +344,13 @@ class RequestLeaveView extends GetView<LeaveController> {
                                       ),
                                       TextSpan(
                                         text:
-                                            'Hendak mengajukan ${leave.jenisCuti == 'Replacement Off' ? 'Replacement Off' : 'Permohonan Cuti'}',
+                                            'Hendak mengajukan ${leave.jenisCuti == 'Replacement Off' ? '' : 'Permohonan Cuti '}',
                                         style: TextStyle(
                                           color:
                                               isDark
                                                   ? Colors.grey
                                                   : Colors.black,
-                                                  fontWeight: FontWeight.bold
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                       TextSpan(
@@ -433,15 +433,26 @@ class RequestLeaveView extends GetView<LeaveController> {
                                 ),
 
                                 const SizedBox(height: 10),
-                                const Text(
-                                  'Alasan cuti:',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                Visibility(
+                                  visible: leave.jenisCuti != 'Replacement Off',
+                                  child: Column(
+                                    children: [
+                                      const Text(
+                                        'Alasan cuti:',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(leave.alasan!),
+                                      const SizedBox(height: 10),
+                                    ],
+                                  ),
                                 ),
-                                Text(leave.alasan!),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  'Alamat selama cuti:',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                Text(
+                                  leave.jenisCuti == 'Replacement Off' ? 'Alamat:' : 'Alamat selama cuti:',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 Text(leave.alamat!),
                                 const SizedBox(height: 10),

@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:step_progress/step_progress.dart';
-import '../../../data/helper/app_colors.dart';
 import '../../../data/helper/const.dart';
 import '../../../data/helper/custom_fab_location.dart';
 import '../../../data/helper/loading_platform.dart';

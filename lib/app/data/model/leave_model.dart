@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class LeaveModel {
   String? id;
   String? name;
@@ -6,8 +8,12 @@ class LeaveModel {
   LeaveModel({this.id, this.name, this.duration});
 
   LeaveModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    duration = json['duration'];
+    final parsedId = jsonNullableString(json['id']);
+    final parsedName = jsonNullableString(json['name']);
+    final parsedDuration = jsonNullableString(json['duration']);
+
+    id = parsedId;
+    name = parsedName;
+    duration = parsedDuration;
   }
 }

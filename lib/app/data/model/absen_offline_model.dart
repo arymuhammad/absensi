@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class AbsenOffline {
   String? idUser;
   String? tanggalMasuk;
@@ -44,26 +46,26 @@ class AbsenOffline {
       });
 
   AbsenOffline.fromJson(Map<String, dynamic> json) {
-    idUser = json['id_user'];
-    tanggalMasuk = json['tanggal_masuk'];
-    tanggalPulang = json['tanggal_pulang'];
-    nama = json['nama'];
-    namaCabang = json['nama_cabang'];
-    kodeCabang = json['kode_cabang'];
-    idShift = json['id_shift'].toString();
-    jamMasuk = json['jam_masuk'];
-    jamPulang = json['jam_pulang'];
-    jamAbsenMasuk = json['jam_absen_masuk'];
-    jamAbsenPulang = json['jam_absen_pulang'];
-    fotoMasuk = json['foto_masuk'];
-    fotoPulang = json['foto_pulang'];
-    latMasuk = json['lat_masuk'].toString();
-    longMasuk = json['long_masuk'].toString();
-    latPulang = json['lat_pulang'].toString();
-    longPulang = json['long_pulang'].toString();
-    namaShift = json['nama_shift'];
-    devInfo = json['device_info'];
-    devInfo2 = json['device_info2'];
+    idUser = jsonNullableString(json['id_user']);
+    tanggalMasuk = jsonNullableString(json['tanggal_masuk']);
+    tanggalPulang = jsonNullableString(json['tanggal_pulang']);
+    nama = jsonNullableString(json['nama']);
+    namaCabang = jsonNullableString(json['nama_cabang']);
+    kodeCabang = jsonNullableString(json['kode_cabang']);
+    idShift = jsonNullableString(json['id_shift']);
+    jamMasuk = jsonNullableString(json['jam_masuk']);
+    jamPulang = jsonNullableString(json['jam_pulang']);
+    jamAbsenMasuk = jsonNullableString(json['jam_absen_masuk']);
+    jamAbsenPulang = jsonNullableString(json['jam_absen_pulang']);
+    fotoMasuk = jsonNullableString(json['foto_masuk']);
+    fotoPulang = jsonNullableString(json['foto_pulang']);
+    latMasuk = jsonNullableString(json['lat_masuk']);
+    longMasuk = jsonNullableString(json['long_masuk']);
+    latPulang = jsonNullableString(json['lat_pulang']);
+    longPulang = jsonNullableString(json['long_pulang']);
+    namaShift = jsonNullableString(json['nama_shift']);
+    devInfo = jsonNullableString(json['device_info']);
+    devInfo2 = jsonNullableString(json['device_info2']);
   }
 
   Map<String, dynamic> toJson() {

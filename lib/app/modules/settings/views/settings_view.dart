@@ -5,7 +5,7 @@ import 'package:absensi/app/modules/add_pegawai/views/list_user.dart';
 import 'package:absensi/app/modules/region_area/views/region_area_view.dart';
 import 'package:absensi/app/modules/settings/views/about_view.dart';
 import 'package:absensi/app/modules/settings/views/backup_view.dart';
-import 'package:absensi/app/modules/profil/views/verifikasi_update_password.dart';
+import 'package:absensi/app/modules/profil/views/widget/verifikasi_update_password.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -55,8 +55,8 @@ class SettingsView extends GetView<SettingsController> {
               ),
               color:
                   isDark
-                      ? const Color(0xFF1E293B).withOpacity(0.78)
-                      : Colors.white.withOpacity(0.82),
+                      ? const Color(0xFF1E293B).withValues(alpha: 0.78)
+                      : Colors.white.withValues(alpha: 0.82),
               child: SizedBox(
                 height: Get.height / 1.37,
                 child: Column(

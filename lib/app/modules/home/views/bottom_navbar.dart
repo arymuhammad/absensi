@@ -171,7 +171,7 @@ class BottomNavBar extends GetView {
             Positioned.fill(
               child: Obx(
                 () => IndexedStack(
-                  index: logC.selected.value,
+                  index: homeC.selected.value,
                   children: widgetList,
                 ),
               ),
@@ -184,18 +184,18 @@ class BottomNavBar extends GetView {
               bottom: MediaQuery.of(context).padding.bottom + 8,
               child: Obx(
                 () => ModernBottomBar(
-                  selectedIndex: logC.selected.value,
+                  selectedIndex: homeC.selected.value,
                   onTap: (index) async {
                     final uData = logC.logUser.value;
                     // ✅ Jika tab aktif ditekan ulang, kembali ke halaman awal
-                    if (logC.selected.value == index) {
+                    if (homeC.selected.value == index) {
                       AppNavigator.getKey(
                         index,
                       )?.currentState?.popUntil((route) => route.isFirst);
                     }
 
                     if (index == 1) {
-                      logC.selectedMenu(index);
+                      homeC.selectedMenu(index);
                       loc.isLoading.value = true;
                       loc.searchDate.value = "";
                       ///// RESET FORM CI / CO ////////
@@ -226,7 +226,7 @@ class BottomNavBar extends GetView {
                       loc.lat.value = "";
                       loc.long.value = "";
                       // loadingDialog('Finding your location', '');
-                      logC.selectedMenu(index);
+                      homeC.selectedMenu(index);
                       loc.selectedAreaCoverage.value = uData.areaCover!;
                       await loc.getLoc(uData);
                       // loc.triggerSmartZoom();
@@ -237,7 +237,7 @@ class BottomNavBar extends GetView {
                       // );
                       // Get.back();
                     } else {
-                      logC.selectedMenu(index);
+                      homeC.selectedMenu(index);
                       ///// RESET FORM CI / CO ////////
                       loc.stsAbsenSelected.value = "";
                       loc.optVisitSelected.value = "";

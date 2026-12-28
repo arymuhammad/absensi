@@ -1,9 +1,12 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class ReqApp {
   late String id;
   late String idUser;
   late String nama;
   late String namaCabang;
   late String tglMasuk;
+
   String? tglPulang;
   String? idShift;
   String? jamMasuk;
@@ -54,36 +57,37 @@ class ReqApp {
     this.alasan,
     this.namaShift,
     this.isRead,
-    this.entryAt
+    this.entryAt,
   });
 
   ReqApp.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    idUser = json['id_user'];
-    nama = json['nama']??'';
-    namaCabang = json['nama_cabang']??'';
-    tglMasuk = json['tgl_masuk'];
-    tglPulang = json['tgl_pulang']??'';
-    idShift = json['id_shift']??'';
-    jamMasuk = json['jam_masuk']??'';
-    jamPulang = json['jam_pulang']??'';
-    jamAbsenMasuk = json['jam_absen_masuk']??'';
-    jamAbsenPulang = json['jam_absen_pulang']??'';
-    fotoMasuk = json['foto_masuk']??'';
-    fotoPulang = json['foto_pulang']??'';
-    status = json['status']??'';
-    statusExcep = json['status_excep']??'';
-    latOut = json['lat_out']??'';
-    longOut = json['long_out']??'';
-    devInfo = json['device_info2']??'';
-    acc1 = json['acc_1']??'';
-    acc2 = json['acc_2']??'';
-    acc3 = json['acc_3']??'';
-    acc4 = json['acc_4']??'';
-    keterangan = json['keterangan']??'';
-    alasan = json['alasan']??'';
-    namaShift = json['nama_shift']??'';
-    isRead = json['is_read']??'';
-    entryAt = json['entry_at']??'';
+    id = jsonString(json['id']);
+    idUser = jsonString(json['id_user']);
+    nama = jsonString(json['nama']);
+    namaCabang = jsonString(json['nama_cabang']);
+    tglMasuk = jsonString(json['tgl_masuk']);
+
+    tglPulang = jsonString(json['tgl_pulang']);
+    idShift = jsonString(json['id_shift']);
+    jamMasuk = jsonString(json['jam_masuk']);
+    jamPulang = jsonString(json['jam_pulang']);
+    jamAbsenMasuk = jsonString(json['jam_absen_masuk']);
+    jamAbsenPulang = jsonString(json['jam_absen_pulang']);
+    fotoMasuk = jsonString(json['foto_masuk']);
+    fotoPulang = jsonString(json['foto_pulang']);
+    status = jsonString(json['status']);
+    statusExcep = jsonString(json['status_excep']);
+    latOut = jsonString(json['lat_out']);
+    longOut = jsonString(json['long_out']);
+    devInfo = jsonString(json['device_info2']);
+    acc1 = jsonString(json['acc_1']);
+    acc2 = jsonString(json['acc_2']);
+    acc3 = jsonString(json['acc_3']);
+    acc4 = jsonString(json['acc_4']);
+    keterangan = jsonString(json['keterangan']);
+    alasan = jsonString(json['alasan']);
+    namaShift = jsonString(json['nama_shift']);
+    isRead = jsonString(json['is_read']);
+    entryAt = jsonString(json['entry_at']);
   }
 }

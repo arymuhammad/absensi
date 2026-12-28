@@ -305,7 +305,7 @@ class DetailVisitView extends GetView {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: Image.network(
-                                "${ServiceApi().baseUrl}${isIn ? data['foto_in'] : data['foto_out']}",
+                                "${ServiceApi().goBaseUrl}${isIn ? data['foto_in'] : data['foto_out']}",
                                 fit: BoxFit.cover,
                                 errorBuilder:
                                     (_, __, ___) =>

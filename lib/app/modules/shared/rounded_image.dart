@@ -30,15 +30,15 @@ class RoundedImage extends StatelessWidget {
         child: headerProfile
             ? foto != ""
                 ? CachedNetworkImage(
-                    imageUrl: "${ServiceApi().baseUrl}$foto",
+                    imageUrl: "${ServiceApi().goBaseUrl}$foto",
                     fit: BoxFit.cover,
                     progressIndicatorBuilder: (context, url, progress) =>
                         CircularProgressIndicator(
                       value: progress.progress,
-                      strokeWidth: 15,
+                      strokeWidth: 5,
                     ),
                     cacheKey:
-                        "${ServiceApi().baseUrl}$foto + ${DateTime.now().day.toString()}",
+                        "${ServiceApi().goBaseUrl}$foto + ${DateTime.now().day.toString()}",
                   )
                 : Image.network(
                     "https://ui-avatars.com/api/?name=$name",
@@ -46,15 +46,15 @@ class RoundedImage extends StatelessWidget {
                   )
             : foto != "" && foto.contains('absensi/')
                 ? CachedNetworkImage(
-                    imageUrl: "${ServiceApi().baseUrl}$foto",
+                    imageUrl: "${ServiceApi().goBaseUrl}$foto",
                     fit: BoxFit.fill,
                     progressIndicatorBuilder: (context, url, progress) =>
                         CircularProgressIndicator(
                       value: progress.progress,
-                      strokeWidth: 15,
+                      strokeWidth: 5,
                     ),
                     cacheKey:
-                        "${ServiceApi().baseUrl}$foto + ${DateTime.now().day.toString()}",
+                        "${ServiceApi().goBaseUrl}$foto + ${DateTime.now().day.toString()}",
                   )
                 : foto != "" && foto.contains('/data')
                     ? Image.file(File(foto),

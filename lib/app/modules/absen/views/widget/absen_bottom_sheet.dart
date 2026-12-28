@@ -229,8 +229,8 @@ class AbsenBottomSheet extends StatelessWidget {
                       BoxShadow(
                         color:
                             enabled
-                                ? Colors.blueAccent.withOpacity(0.4)
-                                : Colors.black.withOpacity(0.1),
+                                ? Colors.blueAccent.withValues(alpha: 0.4)
+                                : Colors.black.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -272,6 +272,7 @@ class AbsenBottomSheet extends StatelessWidget {
                         // }
 
                         final result = await controller.executeAction(
+                          context,
                           data,
                           isDark,
                         );

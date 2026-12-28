@@ -173,7 +173,7 @@ class SummaryToday extends StatelessWidget {
                                           absenC.long.value = "";
                                           //====================================//
 
-                                          logC.selectedMenu(2);
+                                          homeC.selectedMenu(2);
 
                                           // ðŸ”‘ VALIDASI STATUS ABSEN TERKINI (DB / SERVER)
                                           await absenC.refreshAbsen(userData);

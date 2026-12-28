@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class CekStok {
   String? kodeBarang;
   String? namaBarang;
@@ -21,15 +23,15 @@ class CekStok {
       this.sisa});
 
   CekStok.fromJson(Map<String, dynamic> json) {
-    kodeBarang = json['Kode_Barang'];
-    namaBarang = json['nama_barang'];
-    departemen = json['Departemen'];
-    kelompok = json['Kelompok'];
-    subKelompok = json['SubKelompok'];
-    merk = json['Merk'];
-    warna = json['Warna'];
-    ukuran = json['Ukuran'];
-    sisa = json['SISA'];
+    kodeBarang = jsonNullableString(json['Kode_Barang']);
+    namaBarang = jsonNullableString(json['nama_barang']);
+    departemen = jsonNullableString(json['Departemen']);
+    kelompok = jsonNullableString(json['Kelompok']);
+    subKelompok = jsonNullableString(json['SubKelompok']);
+    merk = jsonNullableString(json['Merk']);
+    warna = jsonNullableString(json['Warna']);
+    ukuran = jsonNullableString(json['Ukuran']);
+    sisa = jsonNullableString(json['SISA']);
   }
 
   Map<String, dynamic> toJson() {

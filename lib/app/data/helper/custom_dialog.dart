@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:absensi/app/data/helper/const.dart';
+import 'package:absensi/app/modules/home/views/dialog_update_app.dart';
 import 'package:absensi/app/modules/login/controllers/login_controller.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/cupertino.dart';
@@ -69,7 +70,7 @@ void dialogMsgCncl(code, msg) {
     confirmTextColor: Colors.white,
     textCancel: 'Tutup',
     onCancel: () {
-      auth.selectedMenu(0);
+      homeC.selectedMenu(0);
       Future.delayed(const Duration(milliseconds: 300));
       Get.back();
     },
@@ -84,7 +85,7 @@ void dialogMsgAbsen(code, msg) {
     confirmTextColor: Colors.white,
     onConfirm: () {
       // Get.to(() => HomeView());
-      auth.selectedMenu(0);
+      homeC.selectedMenu(0);
       Future.delayed(const Duration(milliseconds: 300));
       Get.back();
       // Get.back();
@@ -152,7 +153,15 @@ failedDialog(context, title, desc) {
     dismissOnTouchOutside: false,
     dismissOnBackKeyPress: false,
     title: title,
-    desc: desc,
+    body: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        desc,
+        textAlign: TextAlign.left,
+        style: const TextStyle(fontSize: 13, height: 1.5),
+      ),
+    ),
+    // desc: desc,
     btnOkOnPress: () {},
     btnOkIcon: Icons.cancel,
     btnOkText: 'Tutup',

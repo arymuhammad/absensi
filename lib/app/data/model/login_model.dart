@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class Login {
   bool? success;
   Data? data;
@@ -6,9 +8,9 @@ class Login {
   Login({this.success, this.data, this.message});
 
   Login.fromJson(Map<String, dynamic> json) {
-    success = json['success'];
+    success = jsonBool(json['success']);
     data = json['data'] != null ? Data.fromJson(json['data']) : null;
-    message = json['message'];
+    message = jsonNullableString(json['message']);
   }
 
   Map<String, dynamic> toJson() {
@@ -17,6 +19,7 @@ class Login {
     if (this.data != null) {
       data['data'] = this.data!.toJson();
     }
+    data['message'] = message;
     return data;
   }
 }
@@ -85,35 +88,35 @@ class Data {
   });
 
   Data.fromJson(Map<String, dynamic> json) {
-    id = json['id'] ?? '';
-    nama = json['nama'] ?? '';
-    username = json['username'] ?? '';
-    password = json['password'] ?? '';
-    kodeCabang = json['kode_cabang'] ?? '';
-    namaCabang = json['nama_cabang'] ?? '';
-    nik = json['nik'] ?? '';
-    lat = json['lat'] ?? '';
-    long = json['long'] ?? '';
-    foto = json['foto'] ?? '';
-    noTelp = json['no_telp'] ?? '';
-    level = json['level'] ?? '';
-    levelUser = json['level_user'] ?? '';
-    areaCover = json['area_coverage'] ?? '';
-    visit = json['visit'] ?? '';
-    cekStok = json['cek_stok'] ?? '';
-    idRegion = json['id_region'] ?? '';
-    leaveBalance = json['leave_balance'] ?? '';
-    createdAt = json['created_at'] ?? '';
-    parentId = json['parent_id'] ?? '';
-    namaParent = json['nama_parent'] ?? '';
-    ktp = json['ktp'] ?? '';
-    ffb = json['ffb'] ?? '';
-    kk = json['kk'] ?? '';
-    npwp = json['npwp'] ?? '';
-    vaksin = json['vaksin'] ?? '';
-    sertifikat = json['sertifikat'] ?? '';
-    emrName = json['emr_name'] ?? '';
-    emrNo = json['emr_no'] ?? '';
+    id = jsonString(json['id']);
+    nama = jsonString(json['nama']);
+    username = jsonString(json['username']);
+    password = jsonString(json['password']);
+    kodeCabang = jsonString(json['kode_cabang']);
+    namaCabang = jsonString(json['nama_cabang']);
+    nik = jsonString(json['nik']);
+    lat = jsonString(json['lat']);
+    long = jsonString(json['long']);
+    foto = jsonString(json['foto']);
+    noTelp = jsonString(json['no_telp']);
+    level = jsonString(json['level']);
+    levelUser = jsonString(json['level_user']);
+    areaCover = jsonString(json['area_coverage']);
+    visit = jsonString(json['visit']);
+    cekStok = jsonString(json['cek_stok']);
+    idRegion = jsonString(json['id_region']);
+    leaveBalance = jsonString(json['leave_balance']);
+    createdAt = jsonString(json['created_at']);
+    parentId = jsonString(json['parent_id']);
+    namaParent = jsonString(json['nama_parent']);
+    ktp = jsonString(json['ktp']);
+    ffb = jsonString(json['ffb']);
+    kk = jsonString(json['kk']);
+    npwp = jsonString(json['npwp']);
+    vaksin = jsonString(json['vaksin']);
+    sertifikat = jsonString(json['sertifikat']);
+    emrName = jsonString(json['emr_name']);
+    emrNo = jsonString(json['emr_no']);
   }
 
   Map<String, dynamic> toJson() {

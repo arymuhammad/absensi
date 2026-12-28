@@ -12,10 +12,10 @@ import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import '../../../data/helper/const.dart';
-import '../../../data/helper/custom_dialog.dart';
-import '../../../services/service_api.dart';
-import '../../shared/input_decoration.dart';
+import '../../../../data/helper/const.dart';
+import '../../../../data/helper/custom_dialog.dart';
+import '../../../../services/service_api.dart';
+import '../../../shared/input_decoration.dart';
 import 'profile_attachment_tile.dart';
 
 class UpdateProfil extends GetView {
@@ -316,7 +316,7 @@ class UpdateProfil extends GetView {
                                                     child:
                                                         userData!.foto != ""
                                                             ? Image.network(
-                                                              "${ServiceApi().baseUrl}${userData!.foto}",
+                                                              "${ServiceApi().goBaseUrl}${userData!.foto}",
                                                               fit: BoxFit.cover,
                                                             )
                                                             : Image.network(
@@ -430,9 +430,10 @@ class UpdateProfil extends GetView {
                                               controller: ctr.level,
                                               decoration: inputDecoration(
                                                 label: 'User Level',
-                                                suffixIcon:
-                                                    Icons
-                                                        .highlight_remove_rounded,
+                                                suffixIcon: const Icon(
+                                                  Icons
+                                                      .highlight_remove_rounded,
+                                                ),
                                                 onPressed:
                                                     () => ctr.level.clear(),
                                                 isDark: isDark,

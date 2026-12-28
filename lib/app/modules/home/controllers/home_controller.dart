@@ -23,6 +23,7 @@ import 'package:xml/xml.dart' as xml;
 import '../../../data/helper/custom_dialog.dart';
 import '../../../data/helper/greeting_helper.dart';
 import '../../../data/model/login_model.dart';
+import '../../../data/model/summary_model.dart';
 import '../views/dialog_update_app.dart';
 
 class HomeController extends GetxController
@@ -91,10 +92,37 @@ class HomeController extends GetxController
 
   bool _tabControllerInitialized = false;
 
+  var selected = 0.obs;
+
+  // ==========================
+  // SUMMARY PROFILE
+  // ==========================
+
+  final summary = SummaryModel.empty().obs;
+
+  final isLoadingSummary = false.obs;
+  final isErrorSummary = false.obs;
+
+  final selectedSummaryMonth =
+      DateTime(DateTime.now().year, DateTime.now().month).obs;
+
+  String summaryIdUser = '';
+  String summaryVisit = '0';
+
   @override
   void onInit() {
     super.onInit();
     initData();
+  }
+
+  @override
+  void onClose() {
+    timer?.cancel();
+
+    if (_tabControllerInitialized) {
+      tabController.dispose();
+    }
+    super.onClose();
   }
 
   Future<void> initData() async {
@@ -146,6 +174,12 @@ class HomeController extends GetxController
     final dataUserLogin = Data.fromJson(
       jsonDecode(pref.getString('userDataLogin')!),
     );
+
+    summaryIdUser = dataUserLogin.id ?? '';
+    summaryVisit = dataUserLogin.visit ?? '0';
+
+    // Ambil Summary bulan berjalan.
+    await getSummary();
 
     tabController = TabController(length: 3, vsync: this);
     _tabControllerInitialized = true;
@@ -293,6 +327,34 @@ class HomeController extends GetxController
     }
   }
 
+  final navigatorKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
+
+  selectedMenu(index) {
+    selected.value = index;
+  }
+
+  NavigatorState? currentNavigator() {
+    return navigatorKeys[selected.value].currentState;
+  }
+
+  void pushInTab(Widget page) async {
+    NavigatorState? nav;
+
+    int retry = 0;
+
+    while (nav == null && retry < 5) {
+      await Future.delayed(const Duration(milliseconds: 50));
+      nav = currentNavigator();
+      retry++;
+    }
+
+    if (nav != null) {
+      nav.push(MaterialPageRoute(builder: (_) => page));
+    } else {
+      debugPrint("Navigator tetap null setelah retry");
+    }
+  }
+
   void _refresh() async {
     greeting.value = await GreetingHelper.getGreeting();
     icon.value = await GreetingHelper.getIcon();
@@ -300,16 +362,6 @@ class HomeController extends GetxController
 
   void changePage(int newPage) {
     currentPage.value = newPage;
-  }
-
-  @override
-  void onClose() {
-    timer?.cancel();
-
-    if (_tabControllerInitialized) {
-      tabController.dispose();
-    }
-    super.onClose();
   }
 
   Stream<String> getTime() async* {
@@ -359,7 +411,7 @@ class HomeController extends GetxController
       isLoadingSumm.value = true;
       isErrorSumm.value = false;
 
-      debugPrint('SUMMARY: START - $idUser');
+      // debugPrint('SUMMARY: START - $idUser');
 
       final data = {
         "type": "summ_month",
@@ -387,6 +439,64 @@ class HomeController extends GetxController
 
       // debugPrint('SUMMARY: FINISHED');
     }
+  }
+
+  Future<void> getSummary() async {
+    if (summaryIdUser.isEmpty) {
+      isErrorSummary.value = true;
+      isLoadingSummary.value = false;
+      return;
+    }
+
+    try {
+      isLoadingSummary.value = true;
+      isErrorSummary.value = false;
+
+      final month = DateFormat('yyyy-MM').format(selectedSummaryMonth.value);
+
+      final response = await dio
+          .post(
+            '${ServiceApi().goBaseUrl}summary',
+            data: {
+              'id_user': summaryIdUser,
+              'visit': summaryVisit,
+              'month': month,
+            },
+            options: Options(contentType: Headers.formUrlEncodedContentType),
+          )
+          .timeout(const Duration(seconds: 35));
+
+      final responseData = Map<String, dynamic>.from(response.data);
+
+      if (responseData['success'] != true) {
+        throw Exception(
+          responseData['message']?.toString() ?? 'Gagal mengambil Summary',
+        );
+      }
+
+      final data = Map<String, dynamic>.from(responseData['data']);
+
+      summary.value = SummaryModel.fromJson(data);
+
+      debugPrint('SUMMARY PROFILE BERHASIL: $month');
+    } catch (e, stackTrace) {
+      isErrorSummary.value = true;
+
+      debugPrint('SUMMARY PROFILE ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      isLoadingSummary.value = false;
+    }
+  }
+
+  Future<void> changeSummaryMonth(DateTime month) async {
+    selectedSummaryMonth.value = DateTime(month.year, month.month);
+
+    await getSummary();
+  }
+
+  String get summaryMonthLabel {
+    return DateFormat('MMMM yyyy', 'id_ID').format(selectedSummaryMonth.value);
   }
 
   Future<void> getPendingPrm({

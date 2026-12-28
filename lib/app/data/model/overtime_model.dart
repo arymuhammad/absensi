@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class OvertimeModel {
   String? id;
   String? idUser;
@@ -40,23 +42,23 @@ class OvertimeModel {
   });
 
   OvertimeModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    idUser = json['id_user'];
-    branchCode = json['branch_code'];
-    branchName = json['nama_cabang'];
-    name = json['name'];
-    level = json['level'];
-    photo = json['photo'];
-    initDate = json['init_date'];
-    endDate = json['end_date'];
-    start = json['start'];
-    end = json['end'];
-    remark = json['remark'];
-    status = json['status'];
-    acc1 = json['acc_1'];
-    acc2 = json['acc_2'];
-    acc3 = json['acc_3'];
-    acc4 = json['acc_4'];
-    createdAt = json['created_at'];
+    id = jsonNullableString(json['id']);
+    idUser = jsonNullableString(json['id_user']);
+    branchCode = jsonNullableString(json['branch_code']);
+    branchName = jsonNullableString(json['nama_cabang']);
+    name = jsonNullableString(json['name']);
+    level = jsonNullableString(json['level']);
+    photo = jsonNullableString(json['photo']);
+    initDate = jsonNullableString(json['init_date']);
+    endDate = jsonNullableString(json['end_date']);
+    start = jsonNullableString(json['start']);
+    end = jsonNullableString(json['end']);
+    remark = jsonNullableString(json['remark']);
+    status = jsonNullableString(json['status']);
+    acc1 = jsonNullableString(json['acc_1']);
+    acc2 = jsonNullableString(json['acc_2']);
+    acc3 = jsonNullableString(json['acc_3']);
+    acc4 = jsonNullableString(json['acc_4']);
+    createdAt = jsonNullableString(json['created_at']);
   }
 }

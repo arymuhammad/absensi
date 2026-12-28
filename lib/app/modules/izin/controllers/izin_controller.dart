@@ -365,7 +365,7 @@ class IzinController extends GetxController {
     loadingDialog("Menghapus pengajuan izin", "", isDark);
 
     final response = await http.post(
-      Uri.parse('${ServiceApi().baseUrl}perm'),
+      Uri.parse('${ServiceApi().goBaseUrl}perm'),
       body: {"type": "delete", "id": id},
     );
     if (jsonDecode(response.body)['success'] == true) {

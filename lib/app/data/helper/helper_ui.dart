@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 List<String> parseLampiran(String? value) {
   if (value == null || value.trim().isEmpty) {
@@ -133,15 +134,41 @@ IconData getStatusIcon(String status) {
 String getDuration(String startDate, String start, String endDate, String end) {
   try {
     DateTime parseDateTime(String date, String time) {
-      final d = date.split('-');
-      final t = time.split(':');
+      final parsedDate = DateTime.parse(date);
+      final normalizedTime = time.trim().toUpperCase();
+
+      int hour;
+      int minute;
+
+      if (normalizedTime.contains('AM') || normalizedTime.contains('PM')) {
+        // Format 12 jam: 05:00 PM atau 05:30:00 PM
+        final parts = normalizedTime.split(RegExp(r'\s+'));
+        final timeParts = parts[0].split(':');
+
+        hour = int.parse(timeParts[0]);
+        minute = int.parse(timeParts[1]);
+
+        final period = parts[1];
+
+        if (period == 'PM' && hour != 12) {
+          hour += 12;
+        } else if (period == 'AM' && hour == 12) {
+          hour = 0;
+        }
+      } else {
+        // Format 24 jam: 17:00 atau 17:00:00
+        final timeParts = normalizedTime.split(':');
+
+        hour = int.parse(timeParts[0]);
+        minute = int.parse(timeParts[1]);
+      }
 
       return DateTime(
-        int.parse(d[0]),
-        int.parse(d[1]),
-        int.parse(d[2]),
-        int.parse(t[0]),
-        int.parse(t[1]),
+        parsedDate.year,
+        parsedDate.month,
+        parsedDate.day,
+        hour,
+        minute,
       );
     }
 
@@ -156,7 +183,8 @@ String getDuration(String startDate, String start, String endDate, String end) {
     final minutes = diff.inMinutes % 60;
 
     return '${hours}j ${minutes}m';
-  } catch (_) {
+  } catch (e) {
+    // print('ERROR GET DURATION: $e');
     return '-';
   }
 }
@@ -183,4 +211,9 @@ String monthName(DateTime date) {
   ];
   if (date.month < 1 || date.month > 12) return '';
   return months[date.month - 1];
+}
+
+String timeStamp(String date) {
+  final parsedDate = DateTime.parse(date);
+  return DateFormat('yyyy-MM-dd HH:mm:ss').format(parsedDate);
 }

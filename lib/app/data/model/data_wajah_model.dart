@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class DataWajah {
   String? id;
   String? nama;
@@ -5,8 +7,8 @@ class DataWajah {
 
   DataWajah({this.id, this.nama, this.dataWajah});
   DataWajah.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    nama = json['nama'];
-    dataWajah = json['data_wajah']??'';
+    id = jsonNullableString(json['id']);
+    nama = jsonNullableString(json['nama']);
+    dataWajah = jsonString(json['data_wajah']??'');
   }
 }

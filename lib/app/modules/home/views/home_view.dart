@@ -17,7 +17,7 @@ class HomeView extends GetView<HomeController> {
   final absenC = Get.find<AbsenController>();
   final adjCtrl = Get.put(AdjustPresenceController());
   final leaveC = Get.put(LeaveController());
-  final greetingC = Get.find<HomeController>();
+  final homeC = Get.find<HomeController>();
 
   @override
   Widget build(BuildContext context) {
@@ -40,144 +40,154 @@ class HomeView extends GetView<HomeController> {
             ),
           ),
 
-          Padding(
-            padding: const EdgeInsets.only(left: 15.0, top: 45.0, right: 15.0),
-            child: Obx(() {
-              final listDataUser = auth.logUser.value;
-              final firstName =
-                  (listDataUser.nama ?? '')
-                      .trim()
-                      .split(RegExp(r'\s+'))
-                      .where((e) => e.isNotEmpty)
-                      .firstOrNull ??
-                  'User';
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 15.0,
+                top: 45.0,
+                right: 15.0,
+              ),
+              child: Obx(() {
+                final listDataUser = auth.logUser.value;
+                final firstName =
+                    (listDataUser.nama ?? '')
+                        .trim()
+                        .split(RegExp(r'\s+'))
+                        .where((e) => e.isNotEmpty)
+                        .firstOrNull ??
+                    'User';
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '${greetingC.greeting.value}$firstName',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: AppColors.contentColorWhite,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          const Icon(
-                            Icons.waving_hand_rounded,
-                            color: Colors.orange,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              // Get.to(
-                              //   () => ProfilView(listDataUser: listDataUser!),
-                              // );
-
-                              auth.selected.value = 4;
-                            },
-                            child: Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.lightBlue,
-                                  width: 1,
-                                ), // border putih tebal 4
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              '${homeC.greeting.value}$firstName',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: AppColors.contentColorWhite,
                               ),
-                              child: RoundedImage(
-                                height: 60,
+                            ),
+                            const SizedBox(width: 5),
+                            const Icon(
+                              Icons.waving_hand_rounded,
+                              color: Colors.orange,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                // Get.to(
+                                //   () => ProfilView(listDataUser: listDataUser!),
+                                // );
+
+                                homeC.selected.value = 4;
+                              },
+                              child: Container(
                                 width: 60,
-                                foto: listDataUser.foto ?? '',
-                                name: listDataUser.nama ?? '-',
-                                headerProfile: true,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.lightBlue,
+                                    width: 1,
+                                  ), // border putih tebal 4
+                                ),
+                                child: RoundedImage(
+                                  height: 60,
+                                  width: 60,
+                                  foto: listDataUser.foto ?? '',
+                                  name: listDataUser.nama ?? '-',
+                                  headerProfile: true,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                (listDataUser.levelUser ?? '-').capitalize ??
-                                    '-',
-                                style: subtitleTextStyle.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                (listDataUser.namaCabang ?? '-').capitalize ??
-                                    '-',
-                                softWrap: true,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              Row(
-                                children: [
-                                  Container(
-                                    height: 5,
-                                    width: 5,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(100),
-                                      color:
-                                          !absenC.isOffline.value
-                                              ? Colors.green
-                                              : Colors.grey,
-                                    ),
+                            const SizedBox(width: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  (listDataUser.levelUser ?? '-').capitalize ??
+                                      '-',
+                                  style: subtitleTextStyle.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 16,
                                   ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    !absenC.isOffline.value
-                                        ? 'Online'
-                                        : 'Offline',
-
-                                    softWrap: true,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color:
-                                          !absenC.isOffline.value
-                                              ? Colors.green
-                                              : Colors.grey,
-                                    ),
+                                ),
+                                Text(
+                                  (listDataUser.namaCabang ?? '-').capitalize ??
+                                      '-',
+                                  softWrap: true,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.grey,
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                                ),
+                                Row(
+                                  children: [
+                                    Container(
+                                      height: 5,
+                                      width: 5,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          100,
+                                        ),
+                                        color:
+                                            !absenC.isOffline.value
+                                                ? Colors.green
+                                                : Colors.grey,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      !absenC.isOffline.value
+                                          ? 'Online'
+                                          : 'Offline',
 
-                      // ping widget
-                    ],
-                  ),
-                  const SizedBox(height: 5),
+                                      softWrap: true,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color:
+                                            !absenC.isOffline.value
+                                                ? Colors.green
+                                                : Colors.grey,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
 
-                  listDataUser.visit == "1"
-                      ? SummaryAbsenArea()
-                      : SummaryAbsen(),
-                ],
-              );
-            }),
+                        // ping widget
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Expanded(
+                      child:
+                          listDataUser.visit == "1"
+                              ? SummaryAbsenArea()
+                              : SummaryAbsen(),
+                    ),
+                  ],
+                );
+              }),
+            ),
           ),
           Positioned(
             top: 45,
@@ -196,7 +206,7 @@ class HomeView extends GetView<HomeController> {
                       () => SizedBox(
                         height: iconSize,
                         width: iconSize,
-                        child: greetingC.icon.value,
+                        child: homeC.icon.value,
                       ),
                     ),
                     //   width: iconSize,

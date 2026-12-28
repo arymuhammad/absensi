@@ -5,7 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../shared/input_decoration.dart';
+import '../../../shared/input_decoration.dart';
 
 class VerifikasiUpdatePassword extends GetView {
   VerifikasiUpdatePassword({super.key});

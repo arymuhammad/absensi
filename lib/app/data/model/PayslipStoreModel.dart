@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class PayslipStoreModel {
   late String? periode;
   late String? empId;
@@ -66,36 +68,36 @@ class PayslipStoreModel {
   });
 
   PayslipStoreModel.fromJson(Map<String, dynamic> json) {
-    periode = json['periode'];
-    empId = json['emp_id'];
-    empName = json['emp_name'];
-    position = json['position'];
-    joinDate = json['join_date'];
-    tk = json['tk'];
-    basicSalary = json['basic_salary'];
-    allowance = json['allowance'];
-    payPerDay = json['pay_per_day'];
-    netSalary = json['net_salary'];
-    tk2 = json['tk_2'];
-    presenceAllowance = json['presence_allowance'];
-    totalJab = json['total_jab'];
-    perDay = json['per_day'];
-    rangeSubsidy = json['range_subsidy'];
-    boardingAllowance = json['boarding_allowance'];
-    holidayOvertime = json['holiday_overtime'];
-    overtime = json['overtime'];
-    bonus = json['bonus'];
-    refund = json['refund'];
-    totalIncome = json['total_income'];
-    deposit = json['deposit'];
-    late = json['late'];
-    ais = json['ais'];
-    uniform = json['uniform'];
-    so = json['so'];
-    totalCut = json['total_cut'];
-    netSalary2 = json['net_salary_2'];
-    netSalaryRoundTf = json['net_salary_round_tf'];
-    rekBri = json['rek_bri'];
-    createdAt = json['created_at'];
+    periode = jsonNullableString(json['periode']);
+    empId = jsonNullableString(json['emp_id']);
+    empName = jsonNullableString(json['emp_name']);
+    position = jsonNullableString(json['position']);
+    joinDate = jsonNullableString(json['join_date']);
+    tk = jsonNullableString(json['tk']);
+    basicSalary = jsonNullableString(json['basic_salary']);
+    allowance = jsonNullableString(json['allowance']);
+    payPerDay = jsonNullableString(json['pay_per_day']);
+    netSalary = jsonNullableString(json['net_salary']);
+    tk2 = jsonNullableString(json['tk_2']);
+    presenceAllowance = jsonNullableString(json['presence_allowance']);
+    totalJab = jsonNullableString(json['total_jab']);
+    perDay = jsonNullableString(json['per_day']);
+    rangeSubsidy = jsonNullableString(json['range_subsidy']);
+    boardingAllowance = jsonNullableString(json['boarding_allowance']);
+    holidayOvertime = jsonNullableString(json['holiday_overtime']);
+    overtime = jsonNullableString(json['overtime']);
+    bonus = jsonNullableString(json['bonus']);
+    refund = jsonNullableString(json['refund']);
+    totalIncome = jsonNullableString(json['total_income']);
+    deposit = jsonNullableString(json['deposit']);
+    late = jsonNullableString(json['late']);
+    ais = jsonNullableString(json['ais']);
+    uniform = jsonNullableString(json['uniform']);
+    so = jsonNullableString(json['so']);
+    totalCut = jsonNullableString(json['total_cut']);
+    netSalary2 = jsonNullableString(json['net_salary_2']);
+    netSalaryRoundTf = jsonNullableString(json['net_salary_round_tf']);
+    rekBri = jsonNullableString(json['rek_bri']);
+    createdAt = jsonNullableString(json['created_at']);
   }
 }

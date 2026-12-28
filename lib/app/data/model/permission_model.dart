@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class PermissionModel {
   String? id;
   String? idUser;
@@ -49,29 +51,29 @@ class PermissionModel {
 
   factory PermissionModel.fromJson(Map<String, dynamic> json) {
     return PermissionModel(
-      id: json['id']?.toString(),
-      idUser: json['id_user']?.toString(),
-      nama: json['nama']?.toString(),
-      level: json['level']?.toString(),
-      namaCabang: json['nama_cabang']?.toString(),
-      tanggalMulai: json['tanggal_mulai']?.toString(),
-      tanggalSelesai: json['tanggal_selesai']?.toString(),
-      alasan: json['alasan']?.toString(),
-      lampiran: json['lampiran']?.toString(),
+      id: jsonNullableString(json['id']),
+      idUser: jsonNullableString(json['id_user']),
+      nama: jsonNullableString(json['nama']),
+      level: jsonNullableString(json['level']),
+      namaCabang: jsonNullableString(json['nama_cabang']),
+      tanggalMulai: jsonNullableString(json['tanggal_mulai']),
+      tanggalSelesai: jsonNullableString(json['tanggal_selesai']),
+      alasan: jsonNullableString(json['alasan']),
+      lampiran: jsonNullableString(json['lampiran']),
 
-      acc1: json['acc_1']?.toString(),
-      acc2: json['acc_2']?.toString(),
-      acc3: json['acc_3']?.toString(),
-      acc4: json['acc_4']?.toString(),
+      acc1: jsonNullableString(json['acc_1']),
+      acc2: jsonNullableString(json['acc_2']),
+      acc3: jsonNullableString(json['acc_3']),
+      acc4: jsonNullableString(json['acc_4']),
 
-      noteAcc1: json['note_acc_1']?.toString(),
-      noteAcc2: json['note_acc_2']?.toString(),
-      noteAcc3: json['note_acc_3']?.toString(),
-      noteAcc4: json['note_acc_4']?.toString(),
+      noteAcc1: jsonNullableString(json['note_acc_1']),
+      noteAcc2: jsonNullableString(json['note_acc_2']),
+      noteAcc3: jsonNullableString(json['note_acc_3']),
+      noteAcc4: jsonNullableString(json['note_acc_4']),
 
-      createdAt: json['created_at']?.toString(),
-      status: json['status']?.toString(),
-      photo: json['photo']?.toString(),
+      createdAt: jsonNullableString(json['created_at']),
+      status: jsonNullableString(json['status']),
+      photo: jsonNullableString(json['photo']),
     );
   }
 

@@ -147,7 +147,11 @@ class SummaryAbsenArea extends GetView {
                               ),
                             )
                             : ListView.separated(
-                              padding: const EdgeInsets.only(bottom: 8),
+                              padding: EdgeInsets.only(
+                // left: 12,
+                // right: 12,
+                bottom: 68 + MediaQuery.of(context).padding.bottom + 28,
+              ),
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               separatorBuilder:

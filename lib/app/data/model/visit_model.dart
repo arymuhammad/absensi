@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class Visit {
   late String? id;
   late String? nama;
@@ -42,24 +44,24 @@ class Visit {
   });
 
   Visit.fromJson(Map<String, dynamic> json) {
-    id = json['id_user'];
-    nama = json['nama'];
-    namaCabang = json['nama_cabang'] ?? json['visit_in'];
-    tglVisit = json['tgl_visit'];
-    visitIn = json['visit_in'];
-    jamIn = json['jam_in'];
-    visitOut = json['visit_out'];
-    jamOut = json['jam_out'];
-    fotoIn = json['foto_in'];
-    latIn = json['lat_in'];
-    longIn = json['long_in'];
-    fotoOut = json['foto_out'];
-    latOut = json['lat_out'];
-    longOut = json['long_out'];
-    deviceInfo = json['device_info'];
-    deviceInfo2 = json['device_info2'];
-    isRnd = json['is_rnd'];
-    statusSync = json['status_sync'];
+    id = jsonNullableString(json['id_user']);
+    nama = jsonNullableString(json['nama']);
+    namaCabang = jsonNullableString(json['nama_cabang'] ?? json['visit_in']);
+    tglVisit = jsonNullableString(json['tgl_visit']);
+    visitIn = jsonNullableString(json['visit_in']);
+    jamIn = jsonNullableString(json['jam_in']);
+    visitOut = jsonNullableString(json['visit_out']);
+    jamOut = jsonNullableString(json['jam_out']);
+    fotoIn = jsonNullableString(json['foto_in']);
+    latIn = jsonNullableString(json['lat_in']);
+    longIn = jsonNullableString(json['long_in']);
+    fotoOut = jsonNullableString(json['foto_out']);
+    latOut = jsonNullableString(json['lat_out']);
+    longOut = jsonNullableString(json['long_out']);
+    deviceInfo = jsonNullableString(json['device_info']);
+    deviceInfo2 = jsonNullableString(json['device_info2']);
+    isRnd = jsonNullableString(json['is_rnd']);
+    statusSync = jsonNullableString(json['status_sync']);
     
   }
 
@@ -86,23 +88,23 @@ class Visit {
   }
 
   Visit.fromMap(Map<String, dynamic> map) {
-    id = map['id_user'];
-    nama = map['nama'];
-    namaCabang = map['nama_cabang'] ?? map['visit_in'];
-    tglVisit = map['tgl_visit'];
-    visitIn = map['visit_in'];
-    jamIn = map['jam_in'];
-    visitOut = map['visit_out'];
-    jamOut = map['jam_out'];
-    fotoIn = map['foto_in'];
-    latIn = map['lat_in'];
-    longIn = map['long_in'];
-    fotoOut = map['foto_out'];
-    latOut = map['lat_out'];
-    longOut = map['long_out'];
-    deviceInfo = map['device_info'];
-    deviceInfo2 = map['device_info2'];
-    isRnd = map['is_rnd'];
-    statusSync = map['status_sync'];
+    id = jsonNullableString(map['id_user']);
+    nama = jsonNullableString(map['nama']);
+    namaCabang = jsonNullableString(map['nama_cabang'] ?? map['visit_in']);
+    tglVisit = jsonNullableString(map['tgl_visit']);
+    visitIn = jsonNullableString(map['visit_in']);
+    jamIn = jsonNullableString(map['jam_in']);
+    visitOut = jsonNullableString(map['visit_out']);
+    jamOut = jsonNullableString(map['jam_out']);
+    fotoIn = jsonNullableString(map['foto_in']);
+    latIn = jsonNullableString(map['lat_in']);
+    longIn = jsonNullableString(map['long_in']);
+    fotoOut = jsonNullableString(map['foto_out']);
+    latOut = jsonNullableString(map['lat_out']);
+    longOut = jsonNullableString(map['long_out']);
+    deviceInfo = jsonNullableString(map['device_info']);
+    deviceInfo2 = jsonNullableString(map['device_info2']);
+    isRnd = jsonNullableString(map['is_rnd']);
+    statusSync = jsonNullableString(map['status_sync']);
   }
 }

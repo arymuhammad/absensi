@@ -4,8 +4,8 @@ import 'package:absensi/app/modules/add_pegawai/controllers/add_pegawai_controll
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../data/helper/const.dart';
-import '../../shared/input_decoration.dart';
+import '../../../../data/helper/const.dart';
+import '../../../shared/input_decoration.dart';
 
 class UpdatePassword extends GetView {
   UpdatePassword({super.key});
@@ -76,7 +76,7 @@ class UpdatePassword extends GetView {
                                   fit: BoxFit.cover,
                                 )
                                 : Image.network(
-                                  "${ServiceApi().baseUrl}${Get.arguments["foto"]}",
+                                  "${ServiceApi().goBaseUrl}${Get.arguments["foto"]}",
                                   fit: BoxFit.cover,
                                 ),
                       ),
@@ -89,14 +89,27 @@ class UpdatePassword extends GetView {
                   style: const TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 20),
-                TextField(
-                  obscureText: true,
-                  controller: pegawaiC.pass,
-                  decoration: inputDecoration(
-                    label: 'Type new password',
-                    prefixIcon: Icons.lock_outline,
-                    isDark: isDark,
-                    context: context,
+                Obx(
+                  () => TextField(
+                    obscureText: pegawaiC.isPassHide.value,
+                    controller: pegawaiC.pass,
+                    decoration: inputDecoration(
+                      label: 'Type new password',
+                      prefixIcon: Icons.lock_outline,
+                      isDark: isDark,
+                      context: context,
+                      suffixIcon: InkWell(
+                        onTap: () {
+                          pegawaiC.isPassHide.value =
+                              !pegawaiC.isPassHide.value;
+                        },
+                        child: Icon(
+                          pegawaiC.isPassHide.value
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),

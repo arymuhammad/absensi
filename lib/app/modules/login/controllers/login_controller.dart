@@ -21,7 +21,7 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
   // var dataUser = Login().obs;
   var userSqlite = <LoginOffline>[].obs;
   var isAuth = false.obs;
-  var selected = 0.obs;
+
   var logUser = Data().obs;
   var isPassHide = true.obs;
   var isReady = false.obs;
@@ -241,7 +241,7 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
     // Reset data akun aktif.
     logUser.value = Data();
     isAuth.value = false;
-    selected.value = 0;
+
 
     // Hapus controller milik sesi sebelumnya.
     if (Get.isRegistered<HomeController>()) {
@@ -257,33 +257,7 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
     }
   }
 
-  final navigatorKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
-
-  selectedMenu(index) {
-    selected.value = index;
-  }
-
-  NavigatorState? currentNavigator() {
-    return navigatorKeys[selected.value].currentState;
-  }
-
-  void pushInTab(Widget page) async {
-    NavigatorState? nav;
-
-    int retry = 0;
-
-    while (nav == null && retry < 5) {
-      await Future.delayed(const Duration(milliseconds: 50));
-      nav = currentNavigator();
-      retry++;
-    }
-
-    if (nav != null) {
-      nav.push(MaterialPageRoute(builder: (_) => page));
-    } else {
-      debugPrint("Navigator tetap null setelah retry");
-    }
-  }
+  
 
   String computeUserChecksum(Data user) {
     // Gabungkan semua field yang ingin dibandingkan menjadi 1 string

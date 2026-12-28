@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class LoginOffline {
   String? id;
   String? nama;
@@ -46,27 +48,27 @@ class LoginOffline {
   });
 
    LoginOffline.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    nama = json['nama'];
-    username = json['username'];
-    password = json['password'];
-    kodeCabang = json['kode_cabang'];
-    namaCabang = json['nama_cabang'];
-    nik = json['nik'].toString();
-    lat = json['lat'].toString();
-    long = json['long'].toString();
-    foto = json['foto'];
-    noTelp = json['no_telp'].toString();
-    level = json['level'].toString();
-    levelUser = json['level_user'];
-    areaCover = json['area_coverage'].toString();
-    visit = json['visit'].toString();
-    cekStok = json['cek_stok'].toString();
-    idRegion = json['id_region'].toString();
-    leaveBalance = json['leave_balance'].toString();
-    createdAt = json['created_at'].toString();
-    parentId = json['parent_id'].toString();
-    namaParent = json['nama_parent'].toString();
+    id = jsonNullableString(json['id']);
+    nama = jsonNullableString(json['nama']);
+    username = jsonNullableString(json['username']);
+    password = jsonNullableString(json['password']);
+    kodeCabang = jsonNullableString(json['kode_cabang']);
+    namaCabang = jsonNullableString(json['nama_cabang']);
+    nik = jsonNullableString(json['nik']);
+    lat = jsonNullableString(json['lat']);
+    long = jsonNullableString(json['long']);
+    foto = jsonNullableString(json['foto']);
+    noTelp = jsonNullableString(json['no_telp']);
+    level = jsonNullableString(json['level']);
+    levelUser = jsonNullableString(json['level_user']);
+    areaCover = jsonNullableString(json['area_coverage']);
+    visit = jsonNullableString(json['visit']);
+    cekStok = jsonNullableString(json['cek_stok']);
+    idRegion = jsonNullableString(json['id_region']);
+    leaveBalance = jsonNullableString(json['leave_balance']);
+    createdAt = jsonNullableString(json['created_at']);
+    parentId = jsonNullableString(json['parent_id']);
+    namaParent = jsonNullableString(json['nama_parent']);
   }
 
   Map<String, dynamic> toJson() {

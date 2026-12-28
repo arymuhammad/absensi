@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class ShiftKerja {
   String? id;
   String? namaShift;
@@ -6,10 +8,10 @@ class ShiftKerja {
 
   ShiftKerja({this.id, this.namaShift, this.jamMasuk, this.jamPulang});
   ShiftKerja.fromJson(Map<String, dynamic> json) {
-    id = json['id'].toString();
-    namaShift = json['nama_shift'];
-    jamMasuk = json['jam_masuk'];
-    jamPulang = json['jam_pulang'];
+    id = jsonNullableString(json['id']);
+    namaShift = jsonNullableString(json['nama_shift']);
+    jamMasuk = jsonNullableString(json['jam_masuk']);
+    jamPulang = jsonNullableString(json['jam_pulang']);
   }
 
   Map<String, Object?> toJson() {

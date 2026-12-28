@@ -201,13 +201,13 @@ class DetailAbsenView extends GetView<DetailAbsenController> {
         borderRadius: BorderRadius.circular(24),
         color:
             isDark
-                ? const Color(0xFF1E293B).withOpacity(0.78)
-                : Colors.white.withOpacity(0.82),
+                ? const Color(0xFF1E293B).withValues(alpha: 0.78)
+                : Colors.white.withValues(alpha: 0.82),
         boxShadow: [
           BoxShadow(
             blurRadius: 30,
             offset: const Offset(0, 18),
-            color: Colors.black.withOpacity(.12),
+            color: Colors.black.withValues(alpha: .12),
           ),
         ],
       ),
@@ -315,7 +315,7 @@ class DetailAbsenView extends GetView<DetailAbsenController> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: Image.network(
-                        "${ServiceApi().baseUrl}${isIn ? data['foto_masuk'] : data['foto_pulang']}",
+                        "${ServiceApi().goBaseUrl}${isIn ? data['foto_masuk'] : data['foto_pulang']}",
                         width: isSmall ? 60 : 70,
                         height: isSmall ? 60 : 70,
                         fit: BoxFit.cover,

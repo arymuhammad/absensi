@@ -38,6 +38,7 @@ import '../data/model/login_model.dart';
 // import '../data/model/server_api_model.dart';
 import '../data/model/payslip_model.dart';
 import '../data/model/payslip_result_model.dart';
+import '../data/model/user_doc_check_model.dart';
 import '../data/model/users_model.dart';
 import 'app_exceptions.dart';
 
@@ -45,6 +46,8 @@ class ServiceApi {
   // var baseUrlPath = "https://attendance.urbanco.id/api/"; // poduction
   // var baseUrlPath = "https://88.222.214.157/"; // dev
   var baseUrl = dotenv.env['API_URL']; // dev
+  var goBaseUrl = dotenv.env['API_GO_URL']; // dev
+  var mediaUrl = dotenv.env['API_IMG_GO_URL'];
   // var baseUrlPath = BASEURL.PATH; // dev
 
   var isLoading = false.obs;
@@ -57,7 +60,7 @@ class ServiceApi {
       loadingWithIcon();
 
       final response = await http
-          .post(Uri.parse('${baseUrl}auth'), body: data)
+          .post(Uri.parse('${goBaseUrl}auth'), body: data)
           .timeout(
             const Duration(seconds: 30),
             onTimeout: () {
@@ -68,6 +71,11 @@ class ServiceApi {
           );
       // print(data);
       SmartDialog.dismiss();
+
+      // print('===== LOGIN DEBUG =====');
+      // print('STATUS CODE: ${response.statusCode}');
+      // print('RESPONSE BODY: ${response.body}');
+      // print('=======================');
 
       final body = json.decode(response.body);
       // ✅ Semua response yang punya body JSON kita return
@@ -104,7 +112,7 @@ class ServiceApi {
     required String token,
   }) async {
     final response = await http.post(
-      Uri.parse('${baseUrl}validate_qr'),
+      Uri.parse('${goBaseUrl}validate_qr'),
       body: {'kode': kode, 'token': token},
     );
 
@@ -115,7 +123,7 @@ class ServiceApi {
     // var user = Data();
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}auth'), body: data)
+          .post(Uri.parse('${goBaseUrl}auth'), body: data)
           .timeout(const Duration(seconds: 30));
 
       // if (response.statusCode == 200) {
@@ -136,8 +144,8 @@ class ServiceApi {
 
   getBrandCabang() async {
     try {
-      final response = await http.get(Uri.parse('${baseUrl}brand_cabang'));
-      // log('${baseUrl}brand_cabang');
+      final response = await http.get(Uri.parse('${goBaseUrl}brand_cabang'));
+      // log('${goBaseUrl}brand_cabang');
       switch (response.statusCode) {
         case 200:
           List<dynamic> result = json.decode(response.body)['data'];
@@ -154,7 +162,7 @@ class ServiceApi {
   Future<List<Cabang>> getCabang(Map<String, dynamic>? data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}cabang'), body: data)
+          .post(Uri.parse('${goBaseUrl}cabang'), body: data)
           .timeout(const Duration(seconds: 15));
 
       switch (response.statusCode) {
@@ -179,7 +187,7 @@ class ServiceApi {
 
   getLevel() async {
     try {
-      final response = await http.get(Uri.parse('${baseUrl}level'));
+      final response = await http.get(Uri.parse('${goBaseUrl}level'));
 
       switch (response.statusCode) {
         case 200:
@@ -197,17 +205,33 @@ class ServiceApi {
 
   Future<List<ShiftKerja>> getShift() async {
     try {
-      final response = await http.get(Uri.parse('${baseUrl}get_shift'));
-      switch (response.statusCode) {
-        case 200:
-          List<dynamic> result = json.decode(response.body)['data'];
-          List<ShiftKerja> data =
-              result.map((e) => ShiftKerja.fromJson(e)).toList();
-          return data;
-        default:
-          throw Exception(response.reasonPhrase);
+      final response = await http
+          .get(Uri.parse('${goBaseUrl}get_shift'))
+          .timeout(const Duration(seconds: 10));
+
+      final Map<String, dynamic> result =
+          jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          result['message']?.toString() ??
+              response.reasonPhrase ??
+              'Gagal mengambil data shift',
+        );
       }
-    } on SocketException catch (_) {
+
+      if (result['success'] != true) {
+        throw Exception(
+          result['message']?.toString() ?? 'Gagal mengambil data shift',
+        );
+      }
+
+      final List<dynamic> data = result['data'] as List<dynamic>;
+
+      return data
+          .map((e) => ShiftKerja.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on SocketException {
       rethrow;
     }
   }
@@ -218,7 +242,7 @@ class ServiceApi {
       // print(data);
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}add_user'),
+        Uri.parse('${goBaseUrl}add_user'),
       );
 
       // request.headers.addAll(headers);
@@ -387,7 +411,7 @@ class ServiceApi {
   Future<bool> deleteAbsVst(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}delete_abs_vst'), body: data)
+          .post(Uri.parse('${goBaseUrl}delete_abs_vst'), body: data)
           .timeout(const Duration(minutes: 3));
       if (response.statusCode != 200) {
         showToast('Data gagal di hapus');
@@ -410,9 +434,37 @@ class ServiceApi {
     }
   }
 
+  Future<UserDocCheckModel> userDocCheck(String id) async {
+    final response = await http
+        .post(
+          Uri.parse('${goBaseUrl}userdoc_check'),
+          // headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: {'id': id},
+        )
+        .timeout(
+          const Duration(seconds: 10),
+          onTimeout: () {
+            throw TimeoutException('Waktu pemeriksaan dokumen habis.');
+          },
+        );
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Format response API tidak valid');
+    }
+
+    // HTTP 400 tetap diparsing karena endpoint Go
+    // mengirim detail dokumen yang belum lengkap.
+    return UserDocCheckModel.fromJson(decoded);
+  }
+
   submitAbsen(data, bool isSync) async {
     try {
-      var request = http.MultipartRequest('POST', Uri.parse('${baseUrl}absen'));
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${goBaseUrl}absen'),
+      );
 
       request.fields['status'] = data["status"];
       request.fields['id'] = data["id"];
@@ -535,7 +587,7 @@ class ServiceApi {
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}reabsen'),
+        Uri.parse('${goBaseUrl}reabsen'),
       );
 
       request.fields['tanggal_masuk'] = data["tanggal_masuk"];
@@ -590,31 +642,34 @@ class ServiceApi {
     }
   }
 
-  cekDataAbsen(Map<String, dynamic> data) async {
+  Future<CekAbsen> cekDataAbsen(Map<String, dynamic> data) async {
     try {
-      final response = await http.post(
-        Uri.parse('${baseUrl}cek_absen'),
-        body: data,
-      );
-      // log('${baseUrl}cek_absen');
-      // log(data.toString());
-      switch (response.statusCode) {
-        case 200:
-          final result = json.decode(response.body)['data'];
-          // log(result.toString());
-          return CekAbsen.fromJson(result);
-        case 400:
-        case 401:
-        case 402:
-        case 404:
-          final result = json.decode(response.body);
-          throw FetchDataException(result["message"]);
-        default:
-          throw FetchDataException('Something went wrong.');
+      final response = await http
+          .post(Uri.parse('${goBaseUrl}cek_absen'), body: data)
+          .timeout(const Duration(seconds: 10));
+
+      final decoded = json.decode(response.body);
+
+      if (response.statusCode == 200) {
+        if (decoded['data'] == null) {
+          throw Exception('Data absensi tidak ditemukan dalam response');
+        }
+
+        return CekAbsen.fromJson(Map<String, dynamic>.from(decoded['data']));
       }
-    } on FetchDataException catch (e) {
-      // print('error caught: ${e.message}');
-      showToast("${e.message}");
+
+      final message =
+          decoded is Map
+              ? decoded['message']?.toString() ?? 'Something went wrong.'
+              : 'Something went wrong.';
+
+      throw FetchDataException(message);
+    } on SocketException {
+      rethrow;
+    } on TimeoutException {
+      rethrow;
+    } catch (e) {
+      rethrow;
     }
   }
 
@@ -622,7 +677,7 @@ class ServiceApi {
     var dataAbsen = Absen();
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_adjust'), body: paramAbsen)
+          .post(Uri.parse('${goBaseUrl}get_adjust'), body: paramAbsen)
           .timeout(const Duration(seconds: 5));
       switch (response.statusCode) {
         case 200:
@@ -652,54 +707,44 @@ class ServiceApi {
     return dataAbsen;
   }
 
-  Future<List<Absen>> getAbsen(paramAbsen) async {
-    List<Absen> dataAbsen = [];
+  Future<List<Absen>> getAbsen(Map<String, dynamic> paramAbsen) async {
     if (absenC.isOffline.value) {
-      return []; // skip API
+      throw Exception('Device sedang offline');
     }
+
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_absen'), body: paramAbsen)
+          .post(Uri.parse('${goBaseUrl}get_absen'), body: paramAbsen)
           .timeout(const Duration(seconds: 10));
-      switch (response.statusCode) {
-        case 200:
-          List<dynamic> result = json.decode(response.body)['data'];
-          dataAbsen = result.map((e) => Absen.fromJson(e)).toList();
-          break;
-        case 400:
-        case 401:
-        case 402:
-        case 404:
-          final result = json.decode(response.body);
-          absenC.isLoading.value = false;
-          throw FetchDataException(result["message"]);
-        default:
-          absenC.isLoading.value = false;
-          throw FetchDataException('Something went wrong.');
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        final List<dynamic> result = decoded['data'];
+
+        return result.map((e) => Absen.fromJson(e)).toList();
       }
+
+      final result = json.decode(response.body);
+
+      throw FetchDataException(
+        result['message'] ?? 'Gagal mengambil data absensi',
+      );
     } on FetchDataException catch (e) {
-      // print('error caught: ${e.message}');
-      absenC.isLoading.value = false;
-      showToast("${e.message}");
+      showToast(e.message);
+      rethrow;
     } on TimeoutException {
-      absenC.isLoading.value = false;
-      showToast("Connection timeout");
-      return []; // fallback
+      showToast('Connection timeout');
+      rethrow;
     } catch (e) {
-      absenC.isLoading.value = false;
-
-      /// 🔥 handle semua error (offline dll)
-      showToast("No internet / server error");
-
-      return [];
+      showToast('No internet / server error');
+      rethrow;
     }
-    return dataAbsen;
   }
 
   getFotoProfil(idUser) async {
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}get_foto_profil'),
+        Uri.parse('${goBaseUrl}get_foto_profil'),
         body: idUser,
       );
       switch (response.statusCode) {
@@ -726,7 +771,7 @@ class ServiceApi {
   getUser() async {
     try {
       final response = await http
-          .get(Uri.parse('${baseUrl}get_user'))
+          .get(Uri.parse('${goBaseUrl}get_user'))
           .timeout(const Duration(seconds: 60));
       switch (response.statusCode) {
         case 200:
@@ -754,7 +799,7 @@ class ServiceApi {
   cekUser(Map<String, String> data) async {
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}cek_user'),
+        Uri.parse('${goBaseUrl}cek_user'),
         body: data,
       );
       switch (response.statusCode) {
@@ -781,7 +826,7 @@ class ServiceApi {
   updatePasswordUser(Map<String, String> data) async {
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}update_password'),
+        Uri.parse('${goBaseUrl}update_password'),
         body: data,
       );
       switch (response.statusCode) {
@@ -808,7 +853,7 @@ class ServiceApi {
   getFilteredAbsen(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_absen'), body: data)
+          .post(Uri.parse('${goBaseUrl}get_absen'), body: data)
           .timeout(const Duration(minutes: 1));
       switch (response.statusCode) {
         case 200:
@@ -837,7 +882,7 @@ class ServiceApi {
   getFilteredVisit(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_visit'), body: data)
+          .post(Uri.parse('${goBaseUrl}get_visit'), body: data)
           .timeout(const Duration(minutes: 1));
       // print(data);
       switch (response.statusCode) {
@@ -868,7 +913,7 @@ class ServiceApi {
   getDataStok(data) async {
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}cek_stok'),
+        Uri.parse('${goBaseUrl}cek_stok'),
         body: data,
       );
       switch (response.statusCode) {
@@ -897,7 +942,7 @@ class ServiceApi {
     var dataSales = <ReportSales>[];
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}report_sales'), body: data)
+          .post(Uri.parse('${goBaseUrl}report_sales'), body: data)
           .timeout(const Duration(minutes: 5));
       switch (response.statusCode) {
         case 200:
@@ -937,10 +982,10 @@ class ServiceApi {
   cekDataVisit(Map<String, String> data) async {
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}cek_visit'),
+        Uri.parse('${goBaseUrl}cek_visit'),
         body: data,
       );
-      // log('${baseUrl}cek_visit', name: 'LINK');
+      // log('${goBaseUrl}cek_visit', name: 'LINK');
       // log(data.toString());
       switch (response.statusCode) {
         case 200:
@@ -967,7 +1012,7 @@ class ServiceApi {
     try {
       final request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}visit'),
+        Uri.parse('${goBaseUrl}visit'),
       );
 
       /// =========================
@@ -1100,7 +1145,7 @@ class ServiceApi {
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}revisit'),
+        Uri.parse('${goBaseUrl}revisit'),
       );
       // request.headers.addAll(headers);
       request.fields['id'] = data["id"];
@@ -1160,7 +1205,7 @@ class ServiceApi {
     List<Visit> dataVisit = [];
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_visit'), body: paramSingleVisit)
+          .post(Uri.parse('${goBaseUrl}get_visit'), body: paramSingleVisit)
           .timeout(const Duration(seconds: 10));
       switch (response.statusCode) {
         case 200:
@@ -1193,32 +1238,30 @@ class ServiceApi {
   Future<List<Visit>> getLimitVisit(
     Map<String, dynamic> paramLimitVisit,
   ) async {
-    List<Visit> dataVisit = [];
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}get_visit'),
+        Uri.parse('${goBaseUrl}get_visit'),
         body: paramLimitVisit,
       );
-      switch (response.statusCode) {
-        case 200:
-          List<dynamic> result = json.decode(response.body)['data'];
-          dataVisit = result.map((e) => Visit.fromJson(e)).toList();
-          // print(result);
-          break;
-        case 400:
-        case 401:
-        case 402:
-        case 404:
-          final result = json.decode(response.body);
-          throw FetchDataException(result["message"]);
-        default:
-          throw FetchDataException('Something went wrong.');
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        final List<dynamic> result = decoded['data'] ?? [];
+
+        return result
+            .map((e) => Visit.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
       }
-    } on FetchDataException catch (e) {
-      // print('error caught: ${e.message}');
-      showToast("${e.message}");
+
+      final decoded = json.decode(response.body);
+      final message =
+          decoded['message']?.toString() ?? 'Gagal mengambil data Visit';
+
+      throw FetchDataException(message);
+    } catch (e) {
+      showToast(e.toString());
+      rethrow;
     }
-    return dataVisit;
   }
 
   getUserCabang(String idStore, String parentId) async {
@@ -1226,7 +1269,7 @@ class ServiceApi {
 
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}get_user_cabang'), body: param)
+          .post(Uri.parse('${goBaseUrl}get_user_cabang'), body: param)
           .timeout(const Duration(seconds: 10));
       switch (response.statusCode) {
         case 200:
@@ -1258,7 +1301,7 @@ class ServiceApi {
   updateAbsen(Map<String, dynamic> data) async {
     try {
       await http
-          .post(Uri.parse('${baseUrl}get_adjust'), body: data)
+          .post(Uri.parse('${goBaseUrl}get_adjust'), body: data)
           .timeout(const Duration(seconds: 5));
     } on FetchDataException catch (e) {
       // print('error caught: ${e.message}');
@@ -1270,7 +1313,7 @@ class ServiceApi {
 
   getDeptVisit() async {
     try {
-      final response = await http.get(Uri.parse('${baseUrl}get_dept_visit'));
+      final response = await http.get(Uri.parse('${goBaseUrl}get_dept_visit'));
 
       switch (response.statusCode) {
         case 200:
@@ -1296,7 +1339,7 @@ class ServiceApi {
     var data = {"idDept": idDept};
     try {
       final response = await http.post(
-        Uri.parse('${baseUrl}get_user_visit'),
+        Uri.parse('${goBaseUrl}get_user_visit'),
         body: data,
       );
 
@@ -1348,7 +1391,7 @@ class ServiceApi {
   //     case 'post':
   //       try {
   //         await http
-  //             .post(Uri.parse('${baseUrl}post_face_data'), body: data!)
+  //             .post(Uri.parse('${goBaseUrl}post_face_data'), body: data!)
   //             .timeout(const Duration(seconds: 30));
   //       } on FetchDataException catch (e) {
   //         // print('error caught: ${e.message}');
@@ -1360,7 +1403,7 @@ class ServiceApi {
   //     default:
   //       try {
   //         var response = await http.get(
-  //           Uri.parse('${baseUrl}get_face_data?id_user=${data!['id_user']}'),
+  //           Uri.parse('${goBaseUrl}get_face_data?id_user=${data!['id_user']}'),
   //         );
   //         dynamic result = json.decode(response.body)['data'];
   //         DataWajah face = DataWajah.fromJson(result);
@@ -1382,7 +1425,7 @@ class ServiceApi {
 
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}req_update_data'),
+        Uri.parse('${goBaseUrl}req_update_data'),
       );
 
       request.headers.addAll(headers);
@@ -1545,12 +1588,12 @@ class ServiceApi {
       final response = await http
           .get(
             Uri.parse(
-              '${baseUrl}get_reqUptAbs?accept=$accept&type=$type&level=$level&id_user=$idUser&kode_cabang=$branchCode&date1=$date1&date2=$date2',
+              '${goBaseUrl}get_reqUptAbs?accept=$accept&type=$type&level=$level&id_user=$idUser&kode_cabang=$branchCode&date1=$date1&date2=$date2',
             ),
           )
           .timeout(const Duration(minutes: 1));
       //     print(
-      // '${baseUrl}get_reqUptAbs?accept=$accept&type=$type&level=$level&id_user=$idUser&kode_cabang=$branchCode&date1=$date1&date2=$date2',
+      // '${goBaseUrl}get_reqUptAbs?accept=$accept&type=$type&level=$level&id_user=$idUser&kode_cabang=$branchCode&date1=$date1&date2=$date2',
       //     );
       final res = json.decode(response.body);
       switch (response.statusCode) {
@@ -1585,7 +1628,7 @@ class ServiceApi {
   updateIsreadNotif(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}update_isread_notif'), body: data)
+          .post(Uri.parse('${goBaseUrl}update_isread_notif'), body: data)
           .timeout(const Duration(minutes: 1));
       if (response.statusCode == 200) {
       } else {
@@ -1603,7 +1646,7 @@ class ServiceApi {
   Future<bool> updateReqApp(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}update_reqapp'), body: data)
+          .post(Uri.parse('${goBaseUrl}update_reqapp'), body: data)
           .timeout(const Duration(minutes: 1));
       return response.statusCode == 200;
     } on TimeoutException {
@@ -1616,7 +1659,7 @@ class ServiceApi {
   Future<bool> updateReqAdjAbs(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}update_presence_data'), body: data)
+          .post(Uri.parse('${goBaseUrl}update_presence_data'), body: data)
           .timeout(const Duration(minutes: 1));
       return response.statusCode == 200;
     } on TimeoutException {
@@ -1628,16 +1671,16 @@ class ServiceApi {
 
   reqLeaveAdd(Map<String, dynamic> data) async {
     try {
-      Map<String, String> headers = {
-        'Content-Type': 'application/json; charset=UTF-8',
-      };
+      // Map<String, String> headers = {
+      //   'Content-Type': 'application/json; charset=UTF-8',
+      // };
 
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('${baseUrl}req_leave'),
+        Uri.parse('${goBaseUrl}req_leave'),
       );
 
-      request.headers.addAll(headers);
+      // request.headers.addAll(headers);
 
       request.fields['type'] = data["type"];
       request.fields['uid'] = data["uid"];
@@ -1681,7 +1724,7 @@ class ServiceApi {
   reqLeave(Map<String, dynamic> param) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}req_leave'), body: param)
+          .post(Uri.parse('${goBaseUrl}req_leave'), body: param)
           .timeout(const Duration(minutes: 1));
 
       if (response.statusCode == 200) {
@@ -1708,17 +1751,24 @@ class ServiceApi {
         // Bisa juga handle error atau status selain 200 di sini jika perlu
         showToast("Terjadi kesalahan: Status code ${response.statusCode}");
       }
-    } catch (e) {
-      // Tangani error jaringan, timeout, atau parsing json
-
-      showToast("Gagal terhubung ke server: $e");
+    } on TypeError catch (e, s) {
+      debugPrint('[ERROR MODEL] $e');
+      debugPrint('[STACK TRACE] $s');
+      showToast('Terjadi kesalahan saat membaca data server');
+    } on TimeoutException catch (e) {
+      debugPrint('[TIMEOUT] $e');
+      showToast('Koneksi ke server timeout');
+    } catch (e, s) {
+      debugPrint('[SERVER ERROR] $e');
+      debugPrint('[STACK TRACE] $s');
+      showToast('Gagal terhubung ke server');
     }
   }
 
   leave(Map<String, dynamic> param) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}leave'), body: param)
+          .post(Uri.parse('${goBaseUrl}leave'), body: param)
           .timeout(const Duration(minutes: 1));
 
       if (response.statusCode == 200) {
@@ -1743,17 +1793,24 @@ class ServiceApi {
         // Bisa juga handle error atau status selain 200 di sini jika perlu
         showToast("Terjadi kesalahan: Status code ${response.statusCode}");
       }
-    } catch (e) {
-      // Tangani error jaringan, timeout, atau parsing json
-
-      showToast("Gagal terhubung ke server: $e");
+    } on TypeError catch (e, s) {
+      debugPrint('[ERROR MODEL] $e');
+      debugPrint('[STACK TRACE] $s');
+      showToast('Terjadi kesalahan saat membaca data server');
+    } on TimeoutException catch (e) {
+      debugPrint('[TIMEOUT] $e');
+      showToast('Koneksi ke server timeout');
+    } catch (e, s) {
+      debugPrint('[SERVER ERROR] $e');
+      debugPrint('[STACK TRACE] $s');
+      showToast('Gagal terhubung ke server');
     }
   }
 
   genEmpId(Map<String, String?> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}gen_emp_id'), body: data)
+          .post(Uri.parse('${goBaseUrl}gen_emp_id'), body: data)
           .timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
         showToast("generate employee ID has been successful");
@@ -1768,7 +1825,7 @@ class ServiceApi {
 
   Future<dynamic> getNotif(Map<String, dynamic> param) async {
     final response = await http
-        .post(Uri.parse('${baseUrl}get_notif'), body: jsonEncode(param))
+        .post(Uri.parse('${goBaseUrl}get_notif'), body: jsonEncode(param))
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
@@ -1791,7 +1848,7 @@ class ServiceApi {
   Future<PayslipResult?> getPaySlip(Map<String, dynamic> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}payslip'), body: data)
+          .post(Uri.parse('${goBaseUrl}payslip'), body: data)
           .timeout(const Duration(seconds: 60));
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -1821,7 +1878,7 @@ class ServiceApi {
   uptStsUsr(Map<String, String?> data) async {
     try {
       return await http
-          .post(Uri.parse('${baseUrl}add_user'), body: data)
+          .post(Uri.parse('${goBaseUrl}add_user'), body: data)
           .timeout(const Duration(seconds: 10));
     } on Exception catch (e) {
       Get.back();
@@ -1835,7 +1892,7 @@ class ServiceApi {
   Future<dynamic> overtime(Map<String, String> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}overtime'), body: data)
+          .post(Uri.parse('${goBaseUrl}overtime'), body: data)
           .timeout(const Duration(seconds: 10));
 
       final res = json.decode(response.body);
@@ -1896,7 +1953,10 @@ class ServiceApi {
       //   'Content-Type': 'application/json; charset=UTF-8',
       // };
 
-      var request = http.MultipartRequest('POST', Uri.parse('${baseUrl}perm'));
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${goBaseUrl}perm'),
+      );
 
       // request.headers.addAll(headers);
 
@@ -1906,6 +1966,7 @@ class ServiceApi {
       request.fields['id'] = data["id"];
       request.fields['branch_code'] = data["branch_code"];
       request.fields['name'] = data["name"];
+      request.fields['photo'] = data["photo"];
       request.fields['level'] = data["level"];
       request.fields['init_date'] = data["init_date"];
       request.fields['end_date'] = data["end_date"];
@@ -1939,7 +2000,7 @@ class ServiceApi {
   permission(Map<String, String> data) async {
     try {
       final response = await http
-          .post(Uri.parse('${baseUrl}perm'), body: data)
+          .post(Uri.parse('${goBaseUrl}perm'), body: data)
           .timeout(const Duration(seconds: 10));
 
       final res = json.decode(response.body);

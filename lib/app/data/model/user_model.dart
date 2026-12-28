@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class User {
   String? id;
   String? username;
@@ -18,34 +20,37 @@ class User {
     this.noTelp,
     this.kodeCabang,
     this.level,
+    this.namaLevel,
     this.foto,
     this.isActive,
   });
 
   User.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    username = json['username'];
-    password = json['password'];
-    nama = json['nama'];
-    noTelp = json['no_telp'].toString();
-    kodeCabang = json['kode_cabang'];
-    level = json['level'].toString();
-    namaLevel = json['nama_level'].toString();
-    foto = json['foto'];
-    isActive = (json['active'] == "1" ? true : false);
+    id = jsonString(json['id']);
+    username = jsonString(json['username']);
+    password = jsonString(json['password']);
+    nama = jsonString(json['nama']);
+    noTelp = jsonString(json['no_telp']);
+    kodeCabang = jsonString(json['kode_cabang']);
+    level = jsonString(json['level']);
+    namaLevel = jsonString(json['nama_level']);
+    foto = jsonString(json['foto']);
+
+    isActive = jsonBool(json['active']);
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['username'] = username;
-    data['password'] = password;
-    data['nama'] = nama;
-    data['no_telp'] = noTelp;
-    data['kode_cabang'] = kodeCabang;
-    data['level'] = level;
-    data['nama_level'] = namaLevel;
-    data['foto'] = foto;
-    return data;
+    return {
+      'id': id,
+      'username': username,
+      'password': password,
+      'nama': nama,
+      'no_telp': noTelp,
+      'kode_cabang': kodeCabang,
+      'level': level,
+      'nama_level': namaLevel,
+      'foto': foto,
+      'active': isActive == true ? 1 : 0,
+    };
   }
 }

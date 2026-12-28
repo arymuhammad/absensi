@@ -40,9 +40,9 @@ class AppNavigator {
 class NotificationNavigation {
   static Future<void> openApproval() async {
     // debugPrint("HOME KEY = ${AppNavigator.homeKey.currentState}");
-    final loginC = Get.find<LoginController>();
+    final homeC = Get.find<HomeController>();
 
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (AppNavigator.homeKey.currentState != null) {
       AppNavigator.homeKey.currentState?.push(
@@ -52,9 +52,9 @@ class NotificationNavigation {
   }
 
   static Future<void> openLeave() async {
-    final loginC = Get.find<LoginController>();
+    final homeC = Get.find<HomeController>();
 
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (AppNavigator.homeKey.currentState != null) {
       AppNavigator.homeKey.currentState?.push(
@@ -64,9 +64,9 @@ class NotificationNavigation {
   }
 
   static Future<void> openOverTime() async {
-    final loginC = Get.find<LoginController>();
+    final homeC = Get.find<HomeController>();
 
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (AppNavigator.homeKey.currentState != null) {
       AppNavigator.homeKey.currentState?.push(
@@ -76,9 +76,9 @@ class NotificationNavigation {
   }
 
   static Future<void> openInbox() async {
-    final loginC = Get.find<LoginController>();
+    final homeC = Get.find<HomeController>();
 
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (AppNavigator.homeKey.currentState != null) {
       AppNavigator.homeKey.currentState?.push(
@@ -88,9 +88,9 @@ class NotificationNavigation {
   }
 
   static Future<void> openIzin() async {
-    final loginC = Get.find<LoginController>();
+    final homeC = Get.find<HomeController>();
 
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (AppNavigator.homeKey.currentState != null) {
       AppNavigator.homeKey.currentState?.push(
@@ -147,7 +147,7 @@ class NotificationNavigation {
       '106',
     ];
     // pindah ke tab Home di BottomBar
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (levelList.contains(uData.level)) {
       // pindah ke tab Approval
@@ -319,7 +319,7 @@ class NotificationNavigation {
       '106',
     ];
     // pindah ke tab Home di BottomBar
-    loginC.selected.value = 0;
+    homeC.selected.value = 0;
 
     if (levelList.contains(uData.level)) {
       // pindah ke tab Approval

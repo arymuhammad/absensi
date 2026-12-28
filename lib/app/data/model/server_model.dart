@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class Srv {
   String? id;
   String? server;
@@ -5,8 +7,8 @@ class Srv {
   Srv({this.id, server});
 
   Srv.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    server = json['server'];
+    id = jsonNullableString(json['id']);
+    server = jsonNullableString(json['server']);
   }
 
   Map<String, dynamic> toJson() {

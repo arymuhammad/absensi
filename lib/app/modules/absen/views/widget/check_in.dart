@@ -1,10 +1,8 @@
-// import 'dart:io';
 import 'package:absensi/app/data/helper/db_result.dart';
 import 'package:absensi/app/data/helper/time_service.dart';
 import 'package:absensi/app/modules/absen/controllers/absen_controller.dart';
 import 'package:absensi/app/modules/home/controllers/home_controller.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
-// import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../../data/helper/custom_dialog.dart';
@@ -12,7 +10,6 @@ import '../../../../data/helper/db_helper.dart';
 import '../../../../data/model/absen_model.dart';
 import '../../../../data/model/login_model.dart';
 
-// import '../../../../services/service_api.dart';
 
 Future<DbResult> checkIn(
   Data dataUser,
@@ -240,7 +237,7 @@ Future<DbResult> checkIn(
         type: DialogType.warning,
         title: 'Warning',
         btnOkOnPress: () {
-          auth.selectedMenu(0);
+          homeC.selectedMenu(0);
           Future.delayed(const Duration(milliseconds: 300));
           Get.back();
         },

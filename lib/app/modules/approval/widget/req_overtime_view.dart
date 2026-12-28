@@ -339,7 +339,7 @@ class ReqOvertimeView extends StatelessWidget {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      Text(item.createdAt ?? '-'),
+                                      Text(timeStamp(item.createdAt!)),
                                     ],
                                   ),
                                 ),

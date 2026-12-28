@@ -422,7 +422,7 @@ class IzinView extends GetView<IzinController> {
                                             item.photo != null &&
                                                     item.photo!.isNotEmpty
                                                 ? NetworkImage(
-                                                  '${ServiceApi().baseUrl}${item.photo}',
+                                                  '${ServiceApi().goBaseUrl}${item.photo}',
                                                 )
                                                 : null,
                                         child:
@@ -658,7 +658,7 @@ class IzinView extends GetView<IzinController> {
                                                                 return PhotoView(
                                                                   imageProvider:
                                                                       NetworkImage(
-                                                                        '${ServiceApi().baseUrl}${files[index]}',
+                                                                        '${ServiceApi().goBaseUrl}${files[index]}',
                                                                       ),
                                                                   backgroundDecoration:
                                                                       const BoxDecoration(

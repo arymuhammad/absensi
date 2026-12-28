@@ -41,27 +41,28 @@ class HistoryCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+      height: hasSyncStatus ? 106 : 82,
+      margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
       decoration: BoxDecoration(
         color:
             isDark
-                ? const Color(0xFF1E293B).withOpacity(0.78)
-                : Colors.white.withOpacity(0.82),
+                ? const Color(0xFF1E293B).withValues(alpha: 0.78)
+                : Colors.white.withValues(alpha: 0.82),
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.5),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: Colors.black.withValues(alpha: .5),
+        //     blurRadius: 2,
+        //     offset: const Offset(0, 4),
+        //   ),
+        // ],
       ),
       child: Row(
         children: [
           // ================= DATE BOX =================
           Container(
             width: boxWidth,
-            height: hasSyncStatus ? 102 : 82,
+            height: hasSyncStatus ? 106 : 82,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
               // color: Color(0xFF1E293B),
@@ -311,9 +312,9 @@ class HistoryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(.12),
+        color: color.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: color.withOpacity(.4)),
+        border: Border.all(color: color.withValues(alpha: .4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

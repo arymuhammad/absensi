@@ -18,7 +18,6 @@ Future<DbResult> checkOut(
   double longitude,
   bool isDark,
 ) async {
-
   final absC = Get.find<AbsenController>();
   final homeC = Get.find<HomeController>();
 
@@ -57,6 +56,7 @@ Future<DbResult> checkOut(
         //   "Warning",
         //   "Check in data not found\nPlease check in first",
         // );
+        absC.getLoc(dataUser);
         return DbResult(success: false, message: "Check in data not found");
       }
     } else {
@@ -76,6 +76,7 @@ Future<DbResult> checkOut(
         //   "Warning",
         //   "Check in data not found (offline)",
         // );
+        absC.getLoc(dataUser);
         return DbResult(success: false, message: "Check in data not found");
       }
     }
@@ -89,6 +90,7 @@ Future<DbResult> checkOut(
     if (absC.image == null) {
       _resetState(absC);
       // failedDialog(Get.context, "Warning", "Check out was cancelled");
+      absC.getLoc(dataUser);
       return DbResult(success: false, message: "Check out was cancelled");
     }
 
@@ -160,6 +162,8 @@ Future<DbResult> checkOut(
       // ✅ gunakan hasil cek awal (jangan panggil lagi)
       if (absC.cekAbsen.value.total == "0") {
         // failedDialog(Get.context, "Warning", "Check in not found");
+        // homeC.selectedMenu(2);
+        absC.getLoc(dataUser);
         return DbResult(success: false, message: "Check in not found");
       }
 
@@ -297,7 +301,7 @@ Future<DbResult> checkOut(
         type: DialogType.warning,
         title: 'Warning',
         btnOkOnPress: () {
-          auth.selectedMenu(0);
+          homeC.selectedMenu(0);
           Future.delayed(const Duration(milliseconds: 300));
           Get.back();
         },

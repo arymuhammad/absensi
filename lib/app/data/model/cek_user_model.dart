@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class CekUser {
   String? id;
   String? username;
@@ -18,13 +20,13 @@ class CekUser {
       this.level,
       this.foto});
   CekUser.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    username = json['username'];
-    password = json['password'];
-    nama = json['nama'];
-    notelp = json['no_telp'];
-    kodeCabang = json['kode_cabang'];
-    level = json['level'];
-    foto = json['foto'];
+    id = jsonNullableString(json['id']);
+    username = jsonNullableString(json['username']);
+    password = jsonNullableString(json['password']);
+    nama = jsonNullableString(json['nama']);
+    notelp = jsonNullableString(json['no_telp']);
+    kodeCabang = jsonNullableString(json['kode_cabang']);
+    level = jsonNullableString(json['level']);
+    foto = jsonNullableString(json['foto']);
   }
 }

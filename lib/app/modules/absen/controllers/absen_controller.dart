@@ -30,13 +30,13 @@ import '../../../data/helper/error_logger.dart';
 import '../../../data/helper/loading_progress.dart';
 import '../../../data/helper/time_service.dart';
 import '../../../data/model/login_model.dart';
+import '../../../data/model/user_doc_check_model.dart';
 import '../../../services/service_api.dart';
 import '../../../data/helper/custom_dialog.dart';
 import '../../../data/model/absen_model.dart';
 import '../../../data/model/cabang_model.dart';
 import '../../../data/model/cek_absen_model.dart';
 import 'package:pdf/pdf.dart';
-import 'package:printing/printing.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:connectivity_plus/connectivity_plus.dart';
 // import 'package:device_info_null_safety/device_info_null_safety.dart';
@@ -194,6 +194,9 @@ class AbsenController extends GetxController
   final isQrValidated = false.obs;
 
   final loginC = Get.find<LoginController>();
+
+  // Chek user doc
+  final docResult = Rxn<UserDocCheckModel>();
 
   // bool _hasTriggeredInitialSync = false;
   // bool _isHandlingReconnect = false;
@@ -559,8 +562,13 @@ class AbsenController extends GetxController
     return now!.isBefore(DateTime(now.year, now.month, now.day, 9, 1));
   }
 
-  Future<DbResult> executeAction(Data data, bool isDark) async {
+  Future<DbResult> executeAction(
+    BuildContext context,
+    Data data,
+    bool isDark,
+  ) async {
     return await useCase.handleAction(
+      context: context,
       data: data,
       controller: this,
       isDark: isDark,
@@ -793,17 +801,11 @@ class AbsenController extends GetxController
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
+        gpsError.value = 'Location disabled';
+        showToast('Location disabled');
 
-        gpsError.value = "Location disabled";
-
-        showToast("Location disabled");
-
-        return Future.error('Location disabled.');
+        throw Exception('Location disabled');
       }
 
       // ============================================================
@@ -816,31 +818,19 @@ class AbsenController extends GetxController
       }
 
       if (permission == LocationPermission.denied) {
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
+        gpsError.value = 'Permission denied';
+        showToast('Permission denied');
 
-        gpsError.value = "Permission denied";
-
-        showToast("Permission denied");
-
-        return Future.error('Permission denied');
+        throw Exception('Permission denied');
       }
 
       if (permission == LocationPermission.deniedForever) {
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
+        gpsError.value = 'Permission denied forever';
+        showToast('Permission denied forever');
 
-        gpsError.value = "Permission denied forever";
-
-        showToast("Permission denied forever");
-
-        return Future.error('Permission denied forever');
+        throw Exception('Permission denied forever');
       }
 
       // ============================================================
@@ -851,40 +841,23 @@ class AbsenController extends GetxController
       // ============================================================
       // GPS BARU SAJA DINYALAKAN
       // ============================================================
-      //
-      // Android kadang membutuhkan sedikit waktu untuk
-      // mengaktifkan kembali Location Provider setelah user
-      // menyalakan GPS dari Quick Settings.
-      //
       await Future.delayed(const Duration(milliseconds: 800));
 
       // ============================================================
       // GET FRESH POSITION
       // ============================================================
       Position? fresh;
-
-      Exception? lastError;
+      Object? lastError;
 
       for (int attempt = 1; attempt <= 3; attempt++) {
         try {
-          // debugPrint('[GPS] ATTEMPT $attempt/3');
-
-          // Cek lagi karena GPS bisa berubah status ketika
-          // aplikasi sedang menunggu.
           final enabled = await Geolocator.isLocationServiceEnabled();
 
           if (!enabled) {
-            stopLoading();
-
-            isLoading.value = false;
             isEnabled.value = false;
-            isGpsLoading.value = false;
+            gpsError.value = 'Location disabled';
 
-            gpsError.value = "Location disabled";
-
-            showToast("Location disabled");
-
-            return Future.error('Location disabled');
+            throw Exception('Location disabled');
           }
 
           fresh = await Geolocator.getCurrentPosition(
@@ -892,26 +865,14 @@ class AbsenController extends GetxController
             timeLimit: const Duration(seconds: 30),
           );
 
-          // debugPrint(
-          //   '[GPS] POSITION RECEIVED '
-          //   'lat=${fresh.latitude} '
-          //   'lng=${fresh.longitude} '
-          //   'accuracy=${fresh.accuracy}',
-          // );
-
           break;
-        } on TimeoutException catch (e) {
-          lastError = e;
-
-          // debugPrint('[GPS] ATTEMPT $attempt TIMEOUT');
-
-          if (attempt < 3) {
-            await Future.delayed(const Duration(seconds: 1));
-          }
         } catch (e) {
-          lastError = Exception(e.toString());
+          // Jangan retry jika GPS dimatikan ketika proses berjalan.
+          if (e.toString().contains('Location disabled')) {
+            rethrow;
+          }
 
-          // debugPrint('[GPS] ATTEMPT $attempt ERROR: $e');
+          lastError = e;
 
           if (attempt < 3) {
             await Future.delayed(const Duration(seconds: 1));
@@ -923,49 +884,25 @@ class AbsenController extends GetxController
       // KALAU FRESH GPS GAGAL
       // ============================================================
       if (fresh == null) {
-        // ----------------------------------------------------------
-        // FALLBACK LAST KNOWN
-        // ----------------------------------------------------------
         const maxLastKnownAccuracy = 80.0;
 
         if (lastKnown != null) {
           final age = DateTime.now().difference(lastKnown.timestamp);
 
-          // debugPrint(
-          //   '[GPS] LAST KNOWN '
-          //   'age=${age.inSeconds}s '
-          //   'accuracy=${lastKnown.accuracy}',
-          // );
-
-          if (age.inSeconds < 30 &&
+          if (age.inSeconds >= 0 &&
+              age.inSeconds < 30 &&
               lastKnown.accuracy <= maxLastKnownAccuracy) {
-            stopLoading();
-
-            isGpsLoading.value = false;
             gpsError.value = '';
-
-            // debugPrint('[GPS] USING LAST KNOWN POSITION');
-
             return lastKnown;
           }
         }
 
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
+        gpsError.value = 'Failed to get location';
 
-        gpsError.value = "Failed to get location";
+        showToast('Failed to get location, please try again.');
 
-        // debugPrint(
-        //   '[GPS] FAILED AFTER 3 ATTEMPTS '
-        //   'ERROR=$lastError',
-        // );
-
-        showToast("Failed to get location, please try again.");
-
-        return await Future.error(lastError ?? 'Failed to get location');
+        throw Exception(lastError?.toString() ?? 'Failed to get location');
       }
 
       // ============================================================
@@ -974,66 +911,43 @@ class AbsenController extends GetxController
       const maxAccuracy = 100.0;
 
       if (fresh.accuracy > maxAccuracy) {
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
-
-        gpsError.value = "GPS not accurate enough";
+        gpsError.value = 'GPS not accurate enough';
 
         showToast(
-          "GPS not accurate enough "
-          "(${fresh.accuracy.toStringAsFixed(0)}m)",
+          'GPS not accurate enough '
+          '(${fresh.accuracy.toStringAsFixed(0)}m)',
         );
 
-        return Future.error("GPS not accurate enough");
+        throw Exception('GPS not accurate enough');
       }
 
       // ============================================================
       // FAKE GPS DETECTION
       // ============================================================
       if (fresh.isMocked) {
-        stopLoading();
-
-        isLoading.value = false;
         isEnabled.value = false;
-        isGpsLoading.value = false;
-
-        gpsError.value = "Fake GPS detected";
+        gpsError.value = 'Fake GPS detected';
 
         failedDialog(Get.context, 'Warning', 'Fake GPS detected');
 
-        return await Future.error("Fake GPS detected");
+        throw Exception('Fake GPS detected');
       }
 
       // ============================================================
       // SUCCESS
       // ============================================================
-      stopLoading();
-
-      isGpsLoading.value = false;
+      isEnabled.value = true;
       gpsError.value = '';
 
-      // debugPrint(
-      //   '[GPS] SUCCESS '
-      //   'lat=${fresh.latitude} '
-      //   'lng=${fresh.longitude} '
-      //   'accuracy=${fresh.accuracy}',
-      // );
-
       return fresh;
-    } on TimeoutException catch (e, s) {
-      stopLoading();
+    } catch (e, s) {
+      // Simpan error yang tidak ditangani secara khusus.
+      if (gpsError.value.isEmpty) {
+        gpsError.value = 'Failed to get location';
 
-      isLoading.value = false;
-      isEnabled.value = false;
-      isGpsLoading.value = false;
-
-      gpsError.value = "Location timeout";
-
-      await ErrorLogger.save('''
-TIMEOUT ERROR
+        await ErrorLogger.save('''
+GPS ERROR
 
 $e
 
@@ -1041,25 +955,14 @@ STACK:
 $s
 ''', '');
 
-      showToast("Failed to get location, please try again.");
+        showToast('Failed to get location');
+      }
 
-      return Future.error('Timeout while getting location');
-    } catch (e, s) {
+      rethrow;
+    } finally {
       stopLoading();
-
       isLoading.value = false;
-      isEnabled.value = false;
       isGpsLoading.value = false;
-
-      gpsError.value = "Failed to get location";
-
-      // debugPrint('[GPS] FINAL ERROR: $e');
-
-      // debugPrint('[GPS] STACK: $s');
-
-      showToast("Failed to get location");
-
-      return Future.error(e);
     }
   }
 
@@ -1684,9 +1587,7 @@ $s
       // ============================================================
       // ONLINE
       // ============================================================
-      final response = await ServiceApi().getShift().timeout(
-        const Duration(seconds: 10),
-      );
+      final response = await ServiceApi().getShift();
 
       final serverShift = filterShift(response);
 
@@ -1722,28 +1623,63 @@ $s
     }
   }
 
+  Future<UserDocCheckModel?> checkDokumen(String id) async {
+    if (id.trim().isEmpty) {
+      docResult.value = UserDocCheckModel(
+        success: false,
+        message: 'ID user tidak boleh kosong.',
+      );
+      return docResult.value;
+    }
+
+    try {
+      isLoading.value = true;
+
+      final response = await ServiceApi().userDocCheck(id.trim());
+
+      docResult.value = response;
+
+      return response;
+    } on TimeoutException {
+      docResult.value = UserDocCheckModel(
+        success: false,
+        message: 'Koneksi timeout. Gagal memeriksa dokumen.',
+      );
+
+      return docResult.value;
+    } catch (e) {
+      docResult.value = UserDocCheckModel(
+        success: false,
+        message: 'Gagal memeriksa dokumen: $e',
+      );
+
+      return docResult.value;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<bool> syncAbsen() async {
-    /// =========================
-    /// 🌐 INTERNET CHECK
-    /// =========================
+    // =========================
+    // INTERNET CHECK
+    // =========================
     final online = await isOnline();
 
     if (!online) {
-      // print("SYNC SKIPPED: offline");
       return false;
     }
 
-    /// =========================
-    /// 🔒 PREVENT DOUBLE SYNC
-    /// =========================
+    // =========================
+    // PREVENT DOUBLE SYNC
+    // =========================
     if (isSyncing.value) return false;
 
     isSyncing.value = true;
 
     try {
-      /// =========================
-      /// 📦 GET PENDING ONLY
-      /// =========================
+      // =========================
+      // GET PENDING ONLY
+      // =========================
       final pendingData = await SQLHelper.instance.getPendingAbsen();
 
       if (pendingData.isEmpty) {
@@ -1752,23 +1688,23 @@ $s
         syncTotal.value = 0;
         syncCurrent.value = 0;
 
-        // showToast('No pending data');
-
         return true;
       }
 
-      /// =========================
-      /// 📊 INIT PROGRESS
-      /// =========================
+      // =========================
+      // INIT PROGRESS
+      // =========================
       syncTotal.value = pendingData.length;
       syncCurrent.value = 0;
 
       showToast('Sync started');
 
-      /// =========================
-      /// 🔄 LOOP DATA
-      /// =========================
+      // =========================
+      // LOOP DATA
+      // =========================
       for (final item in pendingData) {
+        File? fallbackFile;
+
         try {
           Map<String, dynamic> data;
 
@@ -1776,35 +1712,31 @@ $s
               item.jamAbsenPulang == null ||
               item.jamAbsenPulang.toString().isEmpty;
 
-          /// =========================
-          /// 📷 FILE VALIDATION
-          /// =========================
+          // =========================
+          // CHECK-IN
+          // =========================
           if (isCheckInOnly) {
+            File fotoFile;
+
             final fotoMasuk = item.fotoMasuk;
 
-            if (fotoMasuk == null || fotoMasuk.isEmpty) {
-              await ErrorLogger.save('''
-      ////// Check in photo path missing while sync in ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Check in photo path missing");
+            // Periksa foto asli.
+            if (fotoMasuk != null && fotoMasuk.isNotEmpty) {
+              final originalFile = File(fotoMasuk);
+
+              if (await originalFile.exists()) {
+                fotoFile = originalFile;
+              } else {
+                // Foto asli hilang, gunakan assets.
+                fallbackFile = await createFallbackPhoto();
+                fotoFile = fallbackFile;
+              }
+            } else {
+              // Path foto kosong, gunakan assets.
+              fallbackFile = await createFallbackPhoto();
+              fotoFile = fallbackFile;
             }
 
-            final file = File(fotoMasuk);
-
-            if (!await file.exists()) {
-              await ErrorLogger.save('''
-      ////// Check in photo missing while sync in ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Check in photo missing");
-            }
-
-            /// =========================
-            /// ✅ CHECK-IN DATA
-            /// =========================
             data = {
               "status": "add",
               "id": item.idUser,
@@ -1815,37 +1747,37 @@ $s
               "jam_masuk": item.jamMasuk,
               "jam_pulang": item.jamPulang,
               "jam_absen_masuk": item.jamAbsenMasuk,
-              "foto_masuk": file,
+              "foto_masuk": fotoFile,
               "lat_masuk": item.latMasuk,
               "long_masuk": item.longMasuk,
               "device_info": item.devInfo,
             };
-          } else {
+          }
+          // =========================
+          // CHECK-OUT
+          // =========================
+          else {
+            File fotoFile;
+
             final fotoPulang = item.fotoPulang;
 
-            if (fotoPulang == null || fotoPulang.isEmpty) {
-              await ErrorLogger.save('''
-      ////// Check out photo path missing while sync out ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Check out photo path missing");
+            // Periksa foto asli.
+            if (fotoPulang != null && fotoPulang.isNotEmpty) {
+              final originalFile = File(fotoPulang);
+
+              if (await originalFile.exists()) {
+                fotoFile = originalFile;
+              } else {
+                // Foto asli hilang, gunakan assets.
+                fallbackFile = await createFallbackPhoto();
+                fotoFile = fallbackFile;
+              }
+            } else {
+              // Path foto kosong, gunakan assets.
+              fallbackFile = await createFallbackPhoto();
+              fotoFile = fallbackFile;
             }
 
-            final file = File(fotoPulang);
-
-            if (!await file.exists()) {
-              await ErrorLogger.save('''
-      ////// Check out photo missing while sync out ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Check out photo missing");
-            }
-
-            /// =========================
-            /// 🔄 CHECK-OUT DATA
-            /// =========================
             data = {
               "status": "update",
               "id": item.idUser,
@@ -1853,21 +1785,21 @@ $s
               "tanggal_pulang": item.tanggalPulang,
               "nama": item.nama,
               "jam_absen_pulang": item.jamAbsenPulang,
-              "foto_pulang": file,
+              "foto_pulang": fotoFile,
               "lat_pulang": item.latPulang,
               "long_pulang": item.longPulang,
               "device_info2": item.devInfo2,
             };
           }
 
-          /// =========================
-          /// 🚀 API REQUEST
-          /// =========================
+          // =========================
+          // SEND API
+          // =========================
           final res = await ServiceApi().submitAbsen(data, true);
 
-          /// =========================
-          /// ✅ RESPONSE VALIDATION
-          /// =========================
+          // =========================
+          // VALIDATE RESPONSE
+          // =========================
           bool success = false;
 
           if (res != null) {
@@ -1883,9 +1815,9 @@ $s
             throw Exception("API rejected sync");
           }
 
-          /// =========================
-          /// ✅ UPDATE STATUS SUCCESS
-          /// =========================
+          // =========================
+          // UPDATE SUCCESS
+          // =========================
           await SQLHelper.instance.updateStatusAbsen(
             item.idUser!,
             item.tanggalMasuk!,
@@ -1898,23 +1830,22 @@ $s
             status: "SUCCESS",
           );
 
-          /// =========================
-          /// 🧹 DELETE FILES
-          /// =========================
-          await deleteFileIfExists(item.fotoMasuk);
+          // =========================
+          // DELETE ORIGINAL FILES
+          // =========================
+          try {
+            await deleteFileIfExists(item.fotoMasuk);
 
-          if (!isCheckInOnly) {
-            await deleteFileIfExists(item.fotoPulang);
+            if (!isCheckInOnly) {
+              await deleteFileIfExists(item.fotoPulang);
+            }
+          } catch (e) {
+            // Cleanup tidak boleh membatalkan sync.
           }
-
-          // print("SYNC SUCCESS: ${item.idUser}");
         } catch (e, s) {
-          // print("SYNC ERROR: $e");
-          // print(s);
-
-          /// =========================
-          /// ❌ MARK FAILED
-          /// =========================
+          // =========================
+          // UPDATE FAILED
+          // =========================
           await SQLHelper.instance.updateStatusAbsen(
             item.idUser!,
             item.tanggalMasuk!,
@@ -1926,51 +1857,63 @@ $s
             tanggalMasuk: item.tanggalMasuk!,
             status: "FAILED",
           );
+
+          await ErrorLogger.save('''
+ABSEN SYNC FAILED
+ID: ${item.idUser}
+TANGGAL: ${item.tanggalMasuk}
+ERROR: $e
+STACKTRACE:
+$s
+''', '');
         } finally {
-          /// =========================
-          /// 📊 UPDATE PROGRESS
-          /// =========================
+          // =========================
+          // DELETE TEMP FALLBACK FILE
+          // =========================
+          if (fallbackFile != null) {
+            try {
+              if (await fallbackFile.exists()) {
+                await fallbackFile.delete();
+              }
+            } catch (e) {
+              // File sementara gagal dihapus.
+            }
+          }
+
+          // =========================
+          // UPDATE PROGRESS
+          // =========================
           syncCurrent.value++;
         }
       }
 
-      /// =========================
-      /// 🔁 RECHECK PENDING
-      /// =========================
+      // =========================
+      // RECHECK PENDING
+      // =========================
       final remaining = await SQLHelper.instance.getPendingAbsen();
 
       if (remaining.isEmpty) {
-        /// =========================
-        /// 🧹 CLEANUP
-        /// =========================
+        // =========================
+        // CLEANUP
+        // =========================
         await cleanupOrphanFiles(isVisit: false);
 
         stopAutoSync();
 
         showToast('Sync completed');
 
-        /// =========================
-        /// 🔄 REFRESH UI
-        /// =========================
-
+        // =========================
+        // REFRESH UI
+        // =========================
         final paramSingle = {
           "mode": "single",
           "id_user": idUser.value,
           "tanggal_masuk": realDateServer,
         };
+
         await getAbsenToday(paramSingle);
 
-        /// 🔥 IMPORTANT
-        /// jangan reload history list lagi
         dataLimitAbsen.refresh();
-
-        // final paramLimit = {
-        //   "mode": "limit",
-        //   "id_user": idUser.value,
-        //   "tanggal1": initDate1,
-        //   "tanggal2": initDate2,
-        // };
-        // await getLimitAbsen(paramLimit);
 
         syncTotal.value = 0;
         syncCurrent.value = 0;
@@ -1978,10 +1921,9 @@ $s
         return true;
       }
 
-      /// =========================
-      /// ⚠️ SOME FAILED
-      /// =========================
-      // showToast('Some data failed to sync');
+      // =========================
+      // SOME FAILED
+      // =========================
       final failedCount =
           remaining.where((e) {
             return e.statusSync == 'FAILED';
@@ -1993,9 +1935,9 @@ $s
 
       return false;
     } finally {
-      /// =========================
-      /// 🔓 RELEASE LOCK
-      /// =========================
+      // =========================
+      // RELEASE LOCK
+      // =========================
       isSyncing.value = false;
     }
   }
@@ -2017,27 +1959,318 @@ $s
     dataLimitAbsen.refresh();
   }
 
+  //   Future<bool> syncVisit() async {
+  //     /// =========================
+  //     /// 🌐 INTERNET CHECK
+  //     /// =========================
+  //     final online = await isOnline();
+
+  //     if (!online) {
+  //       return false;
+  //     }
+
+  //     /// =========================
+  //     /// 🔒 PREVENT DOUBLE SYNC
+  //     /// =========================
+  //     if (isSyncing.value) return false;
+
+  //     isSyncing.value = true;
+
+  //     try {
+  //       /// =========================
+  //       /// 📦 GET PENDING ONLY
+  //       /// =========================
+  //       final pendingData = await SQLHelper.instance.getPendingVisit();
+
+  //       if (pendingData.isEmpty) {
+  //         stopAutoSync();
+
+  //         syncTotal.value = 0;
+  //         syncCurrent.value = 0;
+
+  //         return true;
+  //       }
+
+  //       /// =========================
+  //       /// 📊 INIT PROGRESS
+  //       /// =========================
+  //       syncTotal.value = pendingData.length;
+  //       syncCurrent.value = 0;
+
+  //       showToast('Sync started');
+
+  //       /// =========================
+  //       /// 🔄 LOOP
+  //       /// =========================
+  //       for (final item in pendingData) {
+  //         try {
+  //           Map<String, dynamic> data;
+
+  //           final isVisitIn =
+  //               item.jamOut == null || item.jamOut.toString().isEmpty;
+
+  //           final visitKey = isVisitIn ? item.visitIn : item.visitOut;
+
+  //           /// =========================
+  //           /// 📷 VALIDATE FILE
+  //           /// =========================
+  //           if (isVisitIn) {
+  //             final fotoIn = item.fotoIn;
+
+  //             if (fotoIn == null || fotoIn.isEmpty) {
+  //               await ErrorLogger.save('''
+  //       ////// Visit in photo path missing while sync in ////////
+  //       RAW:
+  //       ${jsonEncode(item.toJson())}
+  // ''', '');
+  //               throw Exception("Visit in photo path missing");
+  //             }
+
+  //             final file = File(fotoIn);
+
+  //             if (!await file.exists()) {
+  //               await ErrorLogger.save('''
+  //       ////// Visit in photo missing while sync in ////////
+  //       RAW:
+  //       ${jsonEncode(item.toJson())}
+  // ''', '');
+  //               throw Exception("Visit in photo missing");
+  //             }
+
+  //             /// =========================
+  //             /// ✅ VISIT IN
+  //             /// =========================
+  //             data = {
+  //               "status": "add",
+  //               "id": item.id,
+  //               "nama": item.nama,
+  //               "tgl_visit": item.tglVisit,
+  //               "visit_in": item.visitIn,
+  //               "jam_in": item.jamIn,
+  //               "foto_in": file,
+  //               "foto_out": "",
+  //               "lat_in": item.latIn,
+  //               "long_in": item.longIn,
+  //               "device_info": item.deviceInfo,
+  //               "is_rnd": item.isRnd ?? "0",
+  //             };
+  //           } else {
+  //             final fotoOut = item.fotoOut;
+
+  //             if (fotoOut == null || fotoOut.isEmpty) {
+  //               await ErrorLogger.save('''
+  //       ////// Visit out photo path missing while sync out ////////
+  //       RAW:
+  //       ${jsonEncode(item.toJson())}
+  // ''', '');
+  //               throw Exception("Visit out photo path missing");
+  //             }
+
+  //             final file = File(fotoOut);
+
+  //             if (!await file.exists()) {
+  //               await ErrorLogger.save('''
+  //       ////// Visit out photo missing while sync out ////////
+  //       RAW:
+  //       ${jsonEncode(item.toJson())}
+  // ''', '');
+  //               throw Exception("Visit out photo missing");
+  //             }
+
+  //             /// =========================
+  //             /// 🔄 VISIT OUT
+  //             /// =========================
+  //             data = {
+  //               "status": "update",
+  //               "id": item.id,
+  //               "nama": item.nama,
+  //               "tgl_visit": item.tglVisit,
+  //               "visit_in": item.visitIn,
+  //               "visit_out": item.visitOut,
+  //               "jam_out": item.jamOut,
+  //               "foto_out": file,
+  //               "lat_out": item.latOut,
+  //               "long_out": item.longOut,
+  //               "device_info2": item.deviceInfo2,
+  //             };
+  //           }
+
+  //           /// =========================
+  //           /// 🚀 SEND API
+  //           /// =========================
+  //           final res = await ServiceApi().submitVisit(data, true);
+
+  //           // print("========== SYNC VISIT RESPONSE ==========");
+  //           // print(res);
+  //           // print("=========================================");
+
+  //           /// =========================
+  //           /// ✅ VALIDATE RESPONSE
+  //           /// =========================
+  //           bool success = false;
+
+  //           if (res != null) {
+  //             if (res['success'] == true ||
+  //                 res['success'] == "true" ||
+  //                 res['status'] == true ||
+  //                 res['status'] == "true") {
+  //               success = true;
+  //             }
+  //           }
+
+  //           if (!success) {
+  //             throw Exception("API rejected sync");
+  //           }
+
+  //           /// =========================
+  //           /// ✅ UPDATE SUCCESS
+  //           /// =========================
+  //           await SQLHelper.instance.updateStatusVisit(
+  //             item.id!,
+  //             item.tglVisit!,
+  //             visitKey!,
+  //             "SUCCESS",
+  //           );
+
+  //           updateSyncVisitStatusRealtime(
+  //             id: item.id!,
+  //             tglVisit: item.tglVisit!,
+  //             visitIn: item.visitIn!,
+  //             status: "SUCCESS",
+  //           );
+
+  //           /// =========================
+  //           /// 🧹 DELETE FILES
+  //           /// =========================
+  //           try {
+  //             await deleteFileIfExists(item.fotoIn);
+
+  //             if (!isVisitIn) {
+  //               await deleteFileIfExists(item.fotoOut);
+  //             }
+  //           } catch (e) {
+  //             // print("DELETE FILE ERROR: $e");
+  //           }
+
+  //           // print("SYNC SUCCESS: ${item.id}");
+  //         } catch (e, s) {
+  //           // print("========== SYNC VISIT ERROR ==========");
+  //           // print(e);
+  //           // print(s);
+  //           // print("======================================");
+
+  //           /// =========================
+  //           /// ❌ UPDATE FAILED
+  //           /// =========================
+  //           await SQLHelper.instance.updateStatusVisit(
+  //             item.id!,
+  //             item.tglVisit!,
+  //             item.visitIn!,
+  //             "FAILED",
+  //           );
+
+  //           updateSyncVisitStatusRealtime(
+  //             id: item.id!,
+  //             tglVisit: item.tglVisit!,
+  //             visitIn: item.visitIn!,
+  //             status: "FAILED",
+  //           );
+  //         } finally {
+  //           /// =========================
+  //           /// 📊 UPDATE PROGRESS
+  //           /// =========================
+  //           syncCurrent.value++;
+  //         }
+  //       }
+
+  //       /// =========================
+  //       /// 🔁 RECHECK PENDING
+  //       /// =========================
+  //       final remaining = await SQLHelper.instance.getPendingVisit();
+
+  //       if (remaining.isEmpty) {
+  //         /// =========================
+  //         /// 🧹 CLEANUP
+  //         /// =========================
+  //         await cleanupOrphanFiles(isVisit: true);
+
+  //         stopAutoSync();
+
+  //         showToast('Sync completed');
+
+  //         /// =========================
+  //         /// 🔄 REFRESH UI
+  //         /// =========================
+
+  //         final paramSingle = {
+  //           "mode": "single",
+  //           "id_user": idUser.value,
+  //           "tgl_visit": realDateServer,
+  //         };
+  //         await getVisitToday(paramSingle);
+
+  //         // final paramLimit = {
+  //         //   "mode": "limit",
+  //         //   "id_user": idUser.value,
+  //         //   "tanggal1": initDate1,
+  //         //   "tanggal2": initDate2,
+  //         // };
+  //         // await getLimitVisit(paramLimit);
+
+  //         /// 🔥 IMPORTANT
+  //         /// jangan reload history list lagi
+  //         dataLimitVisit.refresh();
+
+  //         syncTotal.value = 0;
+  //         syncCurrent.value = 0;
+
+  //         return true;
+  //       }
+
+  //       /// =========================
+  //       /// ⚠️ SOME FAILED
+  //       /// =========================
+  //       // showToast('Some data failed to sync');
+
+  //       final failedCount =
+  //           remaining.where((e) {
+  //             return e.statusSync == 'FAILED';
+  //           }).length;
+
+  //       if (failedCount > 0) {
+  //         showToast('$failedCount data failed to sync');
+  //       }
+
+  //       return false;
+  //     } finally {
+  //       /// =========================
+  //       /// 🔓 RELEASE LOCK
+  //       /// =========================
+  //       isSyncing.value = false;
+  //     }
+  //   }
+
   Future<bool> syncVisit() async {
-    /// =========================
-    /// 🌐 INTERNET CHECK
-    /// =========================
+    // =========================
+    // INTERNET CHECK
+    // =========================
     final online = await isOnline();
 
     if (!online) {
       return false;
     }
 
-    /// =========================
-    /// 🔒 PREVENT DOUBLE SYNC
-    /// =========================
+    // =========================
+    // PREVENT DOUBLE SYNC
+    // =========================
     if (isSyncing.value) return false;
 
     isSyncing.value = true;
 
     try {
-      /// =========================
-      /// 📦 GET PENDING ONLY
-      /// =========================
+      // =========================
+      // GET PENDING ONLY
+      // =========================
       final pendingData = await SQLHelper.instance.getPendingVisit();
 
       if (pendingData.isEmpty) {
@@ -2049,18 +2282,20 @@ $s
         return true;
       }
 
-      /// =========================
-      /// 📊 INIT PROGRESS
-      /// =========================
+      // =========================
+      // INIT PROGRESS
+      // =========================
       syncTotal.value = pendingData.length;
       syncCurrent.value = 0;
 
       showToast('Sync started');
 
-      /// =========================
-      /// 🔄 LOOP
-      /// =========================
+      // =========================
+      // LOOP SYNC
+      // =========================
       for (final item in pendingData) {
+        File? fallbackFile;
+
         try {
           Map<String, dynamic> data;
 
@@ -2069,35 +2304,31 @@ $s
 
           final visitKey = isVisitIn ? item.visitIn : item.visitOut;
 
-          /// =========================
-          /// 📷 VALIDATE FILE
-          /// =========================
+          // =========================
+          // VISIT IN
+          // =========================
           if (isVisitIn) {
+            File fotoFile;
+
             final fotoIn = item.fotoIn;
 
-            if (fotoIn == null || fotoIn.isEmpty) {
-              await ErrorLogger.save('''
-      ////// Visit in photo path missing while sync in ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Visit in photo path missing");
+            // Periksa foto asli.
+            if (fotoIn != null && fotoIn.isNotEmpty) {
+              final originalFile = File(fotoIn);
+
+              if (await originalFile.exists()) {
+                fotoFile = originalFile;
+              } else {
+                // Foto asli hilang, gunakan assets.
+                fallbackFile = await createFallbackPhoto();
+                fotoFile = fallbackFile;
+              }
+            } else {
+              // Path foto kosong, gunakan assets.
+              fallbackFile = await createFallbackPhoto();
+              fotoFile = fallbackFile;
             }
 
-            final file = File(fotoIn);
-
-            if (!await file.exists()) {
-              await ErrorLogger.save('''
-      ////// Visit in photo missing while sync in ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Visit in photo missing");
-            }
-
-            /// =========================
-            /// ✅ VISIT IN
-            /// =========================
             data = {
               "status": "add",
               "id": item.id,
@@ -2105,39 +2336,39 @@ $s
               "tgl_visit": item.tglVisit,
               "visit_in": item.visitIn,
               "jam_in": item.jamIn,
-              "foto_in": file,
+              "foto_in": fotoFile,
               "foto_out": "",
               "lat_in": item.latIn,
               "long_in": item.longIn,
               "device_info": item.deviceInfo,
               "is_rnd": item.isRnd ?? "0",
             };
-          } else {
+          }
+          // =========================
+          // VISIT OUT
+          // =========================
+          else {
+            File fotoFile;
+
             final fotoOut = item.fotoOut;
 
-            if (fotoOut == null || fotoOut.isEmpty) {
-              await ErrorLogger.save('''
-      ////// Visit out photo path missing while sync out ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Visit out photo path missing");
+            // Periksa foto asli.
+            if (fotoOut != null && fotoOut.isNotEmpty) {
+              final originalFile = File(fotoOut);
+
+              if (await originalFile.exists()) {
+                fotoFile = originalFile;
+              } else {
+                // Foto asli hilang, gunakan assets.
+                fallbackFile = await createFallbackPhoto();
+                fotoFile = fallbackFile;
+              }
+            } else {
+              // Path foto kosong, gunakan assets.
+              fallbackFile = await createFallbackPhoto();
+              fotoFile = fallbackFile;
             }
 
-            final file = File(fotoOut);
-
-            if (!await file.exists()) {
-              await ErrorLogger.save('''
-      ////// Visit out photo missing while sync out ////////
-      RAW:
-      ${jsonEncode(item.toJson())}
-''', '');
-              throw Exception("Visit out photo missing");
-            }
-
-            /// =========================
-            /// 🔄 VISIT OUT
-            /// =========================
             data = {
               "status": "update",
               "id": item.id,
@@ -2146,25 +2377,21 @@ $s
               "visit_in": item.visitIn,
               "visit_out": item.visitOut,
               "jam_out": item.jamOut,
-              "foto_out": file,
+              "foto_out": fotoFile,
               "lat_out": item.latOut,
               "long_out": item.longOut,
               "device_info2": item.deviceInfo2,
             };
           }
 
-          /// =========================
-          /// 🚀 SEND API
-          /// =========================
+          // =========================
+          // SEND API
+          // =========================
           final res = await ServiceApi().submitVisit(data, true);
 
-          // print("========== SYNC VISIT RESPONSE ==========");
-          // print(res);
-          // print("=========================================");
-
-          /// =========================
-          /// ✅ VALIDATE RESPONSE
-          /// =========================
+          // =========================
+          // VALIDATE RESPONSE
+          // =========================
           bool success = false;
 
           if (res != null) {
@@ -2180,9 +2407,9 @@ $s
             throw Exception("API rejected sync");
           }
 
-          /// =========================
-          /// ✅ UPDATE SUCCESS
-          /// =========================
+          // =========================
+          // UPDATE SUCCESS
+          // =========================
           await SQLHelper.instance.updateStatusVisit(
             item.id!,
             item.tglVisit!,
@@ -2197,9 +2424,9 @@ $s
             status: "SUCCESS",
           );
 
-          /// =========================
-          /// 🧹 DELETE FILES
-          /// =========================
+          // =========================
+          // DELETE ORIGINAL FILES
+          // =========================
           try {
             await deleteFileIfExists(item.fotoIn);
 
@@ -2207,19 +2434,12 @@ $s
               await deleteFileIfExists(item.fotoOut);
             }
           } catch (e) {
-            // print("DELETE FILE ERROR: $e");
+            // Cleanup file tidak boleh membatalkan sync.
           }
-
-          // print("SYNC SUCCESS: ${item.id}");
         } catch (e, s) {
-          // print("========== SYNC VISIT ERROR ==========");
-          // print(e);
-          // print(s);
-          // print("======================================");
-
-          /// =========================
-          /// ❌ UPDATE FAILED
-          /// =========================
+          // =========================
+          // UPDATE FAILED
+          // =========================
           await SQLHelper.instance.updateStatusVisit(
             item.id!,
             item.tglVisit!,
@@ -2233,50 +2453,63 @@ $s
             visitIn: item.visitIn!,
             status: "FAILED",
           );
+
+          await ErrorLogger.save('''
+VISIT SYNC FAILED
+ID: ${item.id}
+TANGGAL: ${item.tglVisit}
+VISIT IN: ${item.visitIn}
+ERROR: $e
+STACKTRACE:
+$s
+''', '');
         } finally {
-          /// =========================
-          /// 📊 UPDATE PROGRESS
-          /// =========================
+          // =========================
+          // DELETE TEMP FALLBACK FILE
+          // =========================
+          if (fallbackFile != null) {
+            try {
+              if (await fallbackFile.exists()) {
+                await fallbackFile.delete();
+              }
+            } catch (e) {
+              // File sementara gagal dihapus.
+            }
+          }
+
+          // =========================
+          // UPDATE PROGRESS
+          // =========================
           syncCurrent.value++;
         }
       }
 
-      /// =========================
-      /// 🔁 RECHECK PENDING
-      /// =========================
+      // =========================
+      // RECHECK PENDING
+      // =========================
       final remaining = await SQLHelper.instance.getPendingVisit();
 
       if (remaining.isEmpty) {
-        /// =========================
-        /// 🧹 CLEANUP
-        /// =========================
+        // =========================
+        // CLEANUP
+        // =========================
         await cleanupOrphanFiles(isVisit: true);
 
         stopAutoSync();
 
         showToast('Sync completed');
 
-        /// =========================
-        /// 🔄 REFRESH UI
-        /// =========================
-
+        // =========================
+        // REFRESH UI
+        // =========================
         final paramSingle = {
           "mode": "single",
           "id_user": idUser.value,
           "tgl_visit": realDateServer,
         };
+
         await getVisitToday(paramSingle);
 
-        // final paramLimit = {
-        //   "mode": "limit",
-        //   "id_user": idUser.value,
-        //   "tanggal1": initDate1,
-        //   "tanggal2": initDate2,
-        // };
-        // await getLimitVisit(paramLimit);
-
-        /// 🔥 IMPORTANT
-        /// jangan reload history list lagi
         dataLimitVisit.refresh();
 
         syncTotal.value = 0;
@@ -2285,11 +2518,9 @@ $s
         return true;
       }
 
-      /// =========================
-      /// ⚠️ SOME FAILED
-      /// =========================
-      // showToast('Some data failed to sync');
-
+      // =========================
+      // SOME FAILED
+      // =========================
       final failedCount =
           remaining.where((e) {
             return e.statusSync == 'FAILED';
@@ -2301,9 +2532,9 @@ $s
 
       return false;
     } finally {
-      /// =========================
-      /// 🔓 RELEASE LOCK
-      /// =========================
+      // =========================
+      // RELEASE LOCK
+      // =========================
       isSyncing.value = false;
     }
   }
@@ -2324,6 +2555,29 @@ $s
 
     /// 🔥 trigger UI realtime
     dataLimitVisit.refresh();
+  }
+
+  Future<File> createFallbackPhoto() async {
+    // Membaca gambar dari assets Flutter.
+    final byteData = await rootBundle.load('assets/image/selfie.png');
+
+    // Mengambil isi gambar dalam bentuk byte.
+    final imageBytes = byteData.buffer.asUint8List(
+      byteData.offsetInBytes,
+      byteData.lengthInBytes,
+    );
+
+    // Membuat nama file sementara yang unik.
+    final fileName =
+        'photo_fallback_${DateTime.now().microsecondsSinceEpoch}.png';
+
+    // Menentukan lokasi penyimpanan sementara.
+    final tempFile = File('${Directory.systemTemp.path}/$fileName');
+
+    // Menulis byte gambar ke file sementara.
+    await tempFile.writeAsBytes(imageBytes, flush: true);
+
+    return tempFile;
   }
 
   Timer? _syncDebounce;
@@ -2417,153 +2671,140 @@ $s
     return dataAbsen;
   }
 
-  Future<List<Absen>> getLimitAbsen(paramLimitAbsen) async {
+  Future<List<Absen>> getLimitAbsen(
+    Map<String, dynamic> paramLimitAbsen,
+  ) async {
     isLoading.value = true;
 
+    List<Absen> localData = [];
+
     try {
+      // =========================
+      // AMBIL DATA SQLITE
+      // =========================
+      localData = await SQLHelper.instance.getLimitDataAbsen(
+        idUser.value,
+        initDate1,
+        initDate2,
+      );
+
+      // =========================
+      // INTERNET CHECK
+      // =========================
       final online = await isOnline();
 
-      /// =========================================================
-      /// 🔴 OFFLINE
-      /// =========================================================
+      // =========================
+      // OFFLINE MODE
+      // =========================
       if (!online) {
-        final localData = await SQLHelper.instance.getLimitDataAbsen(
-          idUser.value,
-          initDate1,
-          initDate2,
-        );
-
-        for (final e in localData) {
-          e.isLocal = true;
+        for (final item in localData) {
+          item.isLocal = true;
         }
 
-        if (localData.isNotEmpty) {
-          dataLimitAbsen.value = localData;
+        dataLimitAbsen.value = localData;
 
-          statsCon.value = 'Offline mode\nData loaded from local storage';
-        } else {
-          dataLimitAbsen.clear();
-
-          statsCon.value = 'Offline & no local data';
-        }
+        statsCon.value =
+            localData.isNotEmpty
+                ? 'Offline mode\nData loaded from local storage'
+                : 'Offline & no local data';
 
         return dataLimitAbsen;
       }
 
-      /// =========================================================
-      /// 🟢 ONLINE
-      /// =========================================================
-
+      // =========================
+      // GET SERVER DATA
+      // =========================
       final response = await ServiceApi()
           .getAbsen(paramLimitAbsen)
           .timeout(const Duration(seconds: 10));
 
-      /// Server bukan local
-      for (final e in response) {
-        e.isLocal = false;
+      // Tandai data server.
+      for (final item in response) {
+        item.isLocal = false;
       }
 
-      /// =========================================================
-      /// 📦 AMBIL LOCAL PENDING / FAILED SAJA
-      /// =========================================================
-
+      // =========================
+      // GET LOCAL PENDING / FAILED
+      // =========================
       final localPending = await SQLHelper.instance.getPendingLimitDataAbsen(
         idUser.value,
         initDate1,
         initDate2,
       );
 
-      for (final e in localPending) {
-        e.isLocal = true;
+      for (final item in localPending) {
+        item.isLocal = true;
       }
 
-      /// =========================================================
-      /// 🔑 SERVER KEY
-      /// =========================================================
+      // =========================
+      // SERVER KEYS
+      // =========================
+      final serverKeys = response.map(_absenKey).toSet();
 
-      final serverKeys =
-          response.map((e) {
-            return _absenKey(e);
-          }).toSet();
-
-      /// =========================================================
-      /// 🔥 SERVER + LOCAL PENDING/FAILED
-      /// =========================================================
-
+      // =========================
+      // MERGE SERVER + LOCAL PENDING
+      // =========================
       final merged = <Absen>[...response];
 
       for (final local in localPending) {
         final key = _absenKey(local);
 
-        /// Jangan tampilkan local kalau sudah ada di server
+        // Jangan tambahkan data lokal jika sudah ada di server.
         if (!serverKeys.contains(key)) {
           merged.add(local);
         }
       }
 
-      /// =========================================================
-      /// 📅 SORT
-      /// =========================================================
+      // =========================
+      // SORT DATA
+      // =========================
+      DateTime parseAbsenDate(Absen item) {
+        final date = item.tanggalMasuk ?? '';
+        final time = item.jamAbsenMasuk ?? '00:00:00';
 
-      merged.sort((a, b) {
-        DateTime parseDate(Absen data) {
-          return DateTime.tryParse(
-                '${data.tanggalMasuk ?? ''} '
-                '${data.jamAbsenMasuk ?? '00:00:00'}',
-              ) ??
-              DateTime(1970);
-        }
+        return DateTime.tryParse('$date $time') ??
+            DateTime.tryParse(date) ??
+            DateTime(1970);
+      }
 
-        return parseDate(b).compareTo(parseDate(a));
-      });
+      merged.sort((a, b) => parseAbsenDate(b).compareTo(parseAbsenDate(a)));
 
-      /// =========================================================
-      /// 🔢 LIMIT 7 UNTUK HASIL AKHIR
-      /// =========================================================
-
+      // =========================
+      // LIMIT 7
+      // =========================
       final finalData = merged.take(7).toList();
 
-      /// =========================================================
-      /// ✅ ASSIGN
-      /// =========================================================
-
+      // =========================
+      // ASSIGN DATA
+      // =========================
       dataLimitAbsen.value = finalData;
 
-      /// =========================================================
-      /// ℹ️ STATUS
-      /// =========================================================
-
-      final hasPending = finalData.any((e) => e.isLocal == true);
-
-      statsCon.value = hasPending ? 'Some data waiting to sync' : '';
+      // =========================
+      // STATUS
+      // =========================
+      statsCon.value =
+          finalData.any((e) => e.isLocal == true)
+              ? 'Some data waiting to sync'
+              : '';
 
       return dataLimitAbsen;
     } catch (e) {
-      /// =========================================================
-      /// ⚠️ API ERROR → LOCAL
-      /// =========================================================
-
-      final localData = await SQLHelper.instance.getLimitDataAbsen(
-        idUser.value,
-        initDate1,
-        initDate2,
-      );
-
-      for (final e in localData) {
-        e.isLocal = true;
+      // =========================
+      // API ERROR / CONNECTION ERROR
+      // =========================
+      for (final item in localData) {
+        item.isLocal = true;
       }
 
-      if (localData.isNotEmpty) {
-        dataLimitAbsen.value = localData;
+      dataLimitAbsen.value = localData;
 
-        statsCon.value =
-            'Connection unstable\n'
-            'Load data from local storage';
-      } else {
-        dataLimitAbsen.clear();
+      statsCon.value =
+          localData.isNotEmpty
+              ? 'Connection unstable\nLoad data from local storage'
+              : 'Failed to load data';
 
-        statsCon.value = 'Failed to load data';
-      }
+      showToast('ERROR getLimitAbsen: $e');
+      // print(stackTrace);
 
       return dataLimitAbsen;
     } finally {
@@ -2584,7 +2825,7 @@ $s
       "tanggal1": (d1?.isNotEmpty ?? false) ? d1! : initDate1,
       "tanggal2": (d2?.isNotEmpty ?? false) ? d2! : initDate2,
     };
-    print(param);
+    // print(param);
 
     /// 🔥 ambil data lokal dulu (fallback)
     var localData = await SQLHelper.instance.getAllDataAbsen(
@@ -2839,131 +3080,121 @@ $s
   ) async {
     isLoading.value = true;
 
-    /// =========================
-    /// 📦 LOAD LOCAL DATA
-    /// =========================
-    var localData = await SQLHelper.instance.getLimitDataVisit(
-      idUser.value,
-      initDate1,
-      initDate2,
-    );
-
-    localData =
-        localData.map((e) {
-          e.isLocal = true;
-          return e;
-        }).toList();
+    // Deklarasi di luar try agar bisa diakses catch.
+    List<Visit> localData = [];
 
     try {
-      /// =========================
-      /// 🌐 CHECK CONNECTION
-      /// =========================
+      // Mengambil data dari SQLite.
+      localData = await SQLHelper.instance.getLimitDataVisit(
+        idUser.value,
+        initDate1,
+        initDate2,
+      );
+
+      // Tandai semua data SQLite sebagai data lokal.
+      localData =
+          localData.map((e) {
+            e.isLocal = true;
+            return e;
+          }).toList();
+
       final online = await isReallyOnline();
 
-      /// =========================
-      /// 🔴 OFFLINE MODE
-      /// =========================
+      // OFFLINE: gunakan seluruh data lokal.
       if (!online) {
-        if (localData.isNotEmpty) {
-          dataLimitVisit.value = localData;
+        dataLimitVisit.value = localData;
 
-          statsCon.value = 'Offline mode\nLoad data from local storage';
-        } else {
-          dataLimitVisit.clear();
-
-          statsCon.value = 'Offline & no local data';
-        }
+        statsCon.value =
+            localData.isNotEmpty
+                ? 'Offline mode\nLoad data from local storage'
+                : 'Offline & no local data';
 
         return dataLimitVisit;
       }
 
-      /// =========================
-      /// 🟢 ONLINE MODE
-      /// =========================
-      var response = await ServiceApi().getLimitVisit(paramLimitVisit);
+      // ONLINE: ambil data terbaru dari server.
+      final response = await ServiceApi().getLimitVisit(paramLimitVisit);
 
-      response =
-          response.map((e) {
-            e.isLocal = false;
-            return e;
-          }).toList();
+      // print('SERVER VISIT: ${response.length}');
+      // for (final item in response) {
+      //   print(
+      //     'SERVER: ${item.tglVisit} | '
+      //     '${item.visitIn} | ${item.visitOut}',
+      //   );
+      // }
 
-      /// =========================
-      /// 🔥 MERGE SERVER + LOCAL
-      /// =========================
+      // print('LOCAL VISIT: ${localData.length}');
+      // for (final item in localData) {
+      //   print(
+      //     'LOCAL: ${item.tglVisit} | '
+      //     '${item.visitIn} | ${item.visitOut} | '
+      //     'STATUS: ${item.statusSync}',
+      //   );
+      // }
+
+      // Tandai data server sebagai bukan data lokal.
+      for (final item in response) {
+        item.isLocal = false;
+      }
+
       final merged = <Visit>[];
-
-      /// ✅ SERVER = SOURCE UTAMA
       merged.addAll(response);
 
-      /// =========================
-      /// 🔑 SERVER UNIQUE KEYS
-      /// =========================
-      final serverKeys =
-          response.map((e) {
-            return '${e.id}_'
-                '${e.tglVisit}_'
-                '${e.visitIn}_'
-                '${e.visitOut}';
-          }).toSet();
+      // Identitas transaksi Visit.
+      String visitKey(Visit item) {
+        return '${item.id ?? ''}_'
+            '${item.tglVisit ?? ''}_'
+            '${item.visitIn ?? ''}_'
+            '${item.visitOut ?? ''}';
+      }
 
-      /// =========================
-      /// ➕ TAMBAHKAN LOCAL
-      /// JIKA BELUM ADA DI SERVER
-      /// =========================
-      for (final local in localData) {
-        final localKey =
-            '${local.id}_'
-            '${local.tglVisit}_'
-            '${local.visitIn}_'
-            '${local.visitOut}';
+      // Kumpulan transaksi yang sudah ada di server.
+      final serverKeys = response.map(visitKey).toSet();
 
-        final existsInServer = serverKeys.contains(localKey);
+      // Hanya data lokal yang belum tersinkronisasi.
+      final pendingLocal = localData.where((item) {
+        return item.statusSync?.trim().toUpperCase() == 'PENDING';
+      });
 
-        if (!existsInServer) {
+      for (final local in pendingLocal) {
+        if (!serverKeys.contains(visitKey(local))) {
           merged.add(local);
         }
       }
 
-      /// =========================
-      /// 📅 SORT TERBARU
-      /// =========================
+      // Urutkan data terbaru terlebih dahulu.
+      DateTime visitDate(Visit item) {
+        final date = item.tglVisit ?? '';
+        final time = item.jamIn ?? '00:00:00';
+
+        return DateTime.tryParse('$date $time') ??
+            DateTime.tryParse(date) ??
+            DateTime(2000);
+      }
+
       merged.sort((a, b) {
-        final aDate = DateTime.parse('${a.tglVisit} ${a.jamIn}');
-
-        final bDate = DateTime.parse('${b.tglVisit} ${b.jamIn}');
-
-        return bDate.compareTo(aDate);
+        return visitDate(b).compareTo(visitDate(a));
       });
 
-      /// =========================
-      /// ✅ ASSIGN FINAL DATA
-      /// =========================
       dataLimitVisit.value = merged;
 
-      /// =========================
-      /// ℹ️ STATUS INFO
-      /// =========================
-      if (localData.isNotEmpty && merged.any((e) => e.isLocal == true)) {
-        statsCon.value = 'Some data loaded from local storage';
-      } else {
-        statsCon.value = '';
-      }
+      statsCon.value =
+          merged.any((e) => e.isLocal == true)
+              ? 'Some data loaded from local storage'
+              : '';
 
       return dataLimitVisit;
-    } catch (e) {
-      /// =========================
-      /// ⚠️ FALLBACK LOCAL
-      /// =========================
-      if (localData.isNotEmpty) {
-        dataLimitVisit.value = localData;
+    } catch (e, stackTrace) {
+      // Jika koneksi atau API gagal, gunakan data lokal.
+      dataLimitVisit.value = localData;
 
-        statsCon.value = 'Connection unstable\nLoad data from local storage';
-      } else {
-        dataLimitVisit.clear();
+      statsCon.value =
+          localData.isNotEmpty
+              ? 'Connection unstable\nLoad data from local storage'
+              : 'Failed to load data';
 
-        statsCon.value = 'Failed to load data';
-      }
+      print('ERROR getLimitVisit: $e');
+      print(stackTrace);
 
       return dataLimitVisit;
     } finally {

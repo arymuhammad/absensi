@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class ServerApi {
   String? id;
   String? serverName;
@@ -8,11 +10,11 @@ class ServerApi {
   ServerApi({this.id, this.serverName, this.baseUrl, this.path, this.status});
 
   ServerApi.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    serverName = json['server_name'];
-    baseUrl = json['base_url'];
-    path = json['path'];
-    status = json['status'];
+    id = jsonNullableString(json['id']);
+    serverName = jsonNullableString(json['server_name']);
+    baseUrl = jsonNullableString(json['base_url']);
+    path = jsonNullableString(json['path']);
+    status = jsonNullableString(json['status']);
   }
 
  Map<String, dynamic> toJson() {

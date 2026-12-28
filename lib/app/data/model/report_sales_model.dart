@@ -1,3 +1,5 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class ReportSales {
   String? cabang;
   String? brandCabang;
@@ -14,11 +16,11 @@ class ReportSales {
       this.sales,
       this.salesAmount});
   ReportSales.fromJson(Map<String, dynamic> json) {
-    cabang = json['Cabang'];
-    brandCabang = json['brand_cabang'];
-    alias = json['Alias'];
-    tanggal = json['Tanggal'];
-    sales = json['SALES'];
-    salesAmount = json['SALES_AMOUNT'];
+    cabang = jsonNullableString(json['Cabang']);
+    brandCabang = jsonNullableString(json['brand_cabang']);
+    alias = jsonNullableString(json['Alias']);
+    tanggal = jsonNullableString(json['Tanggal']);
+    sales = jsonNullableString(json['SALES']);
+    salesAmount = jsonNullableString(json['SALES_AMOUNT']);
   }
 }

@@ -1,8 +1,10 @@
+import 'package:absensi/app/data/helper/json_helper.dart';
+
 class FotoProfil {
   late String? foto;
 
   FotoProfil({this.foto});
   FotoProfil.fromJson(Map<String, dynamic> json) {
-    foto = json['foto'];
+    foto = jsonNullableString(json['foto']);
   }
 }

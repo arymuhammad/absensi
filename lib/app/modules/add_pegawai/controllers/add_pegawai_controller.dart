@@ -7,7 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:absensi/app/data/helper/db_helper.dart';
 import 'package:absensi/app/services/service_api.dart';
 import 'package:absensi/app/data/model/level_model.dart';
-import 'package:absensi/app/modules/profil/views/update_password.dart';
+import 'package:absensi/app/modules/profil/views/widget/update_password.dart';
 // import 'package:device_info_null_safety/device_info_null_safety.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -83,6 +83,8 @@ class AddPegawaiController extends GetxController {
   var restore = false.obs;
   var listUser = <User>[].obs;
   RxList<User> searchUser = RxList<User>([]);
+
+  var isPassHide = true.obs;
 
   var initDate1 =
       DateFormat('yyyy-MM-dd')
@@ -509,7 +511,10 @@ class AddPegawaiController extends GetxController {
             "status": mode,
             "id": dataUser.id,
             "username": dataUser.username,
-            "nama": name.text != "" ? name.text.capitalize : dataUser.nama?.capitalize,
+            "nama":
+                name.text != ""
+                    ? name.text.capitalize
+                    : dataUser.nama?.capitalize,
             "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
             "kode_cabang":
                 selectedCabang.value != ""
@@ -725,7 +730,10 @@ class AddPegawaiController extends GetxController {
               "status": mode,
               "id": dataUser.id,
               "username": dataUser.username,
-              "nama": name.text != "" ? name.text.capitalize : dataUser.nama?.capitalize,
+              "nama":
+                  name.text != ""
+                      ? name.text.capitalize
+                      : dataUser.nama?.capitalize,
               "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
               "kode_cabang":
                   selectedCabang.value != ""
