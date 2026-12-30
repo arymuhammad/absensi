@@ -22,6 +22,10 @@ class LoginOffline {
   String? createdAt;
   String? parentId;
   String? namaParent;
+  String? ffb;
+  String? ktp;
+  String? kk;
+  String? emrNo;
 
   LoginOffline({
     this.id,
@@ -45,6 +49,10 @@ class LoginOffline {
     this.createdAt,
     this.parentId,
     this.namaParent,
+    this.ffb,
+    this.ktp,
+    this.kk,
+    this.emrNo,
   });
 
    LoginOffline.fromJson(Map<String, dynamic> json) {
@@ -69,6 +77,10 @@ class LoginOffline {
     createdAt = jsonNullableString(json['created_at']);
     parentId = jsonNullableString(json['parent_id']);
     namaParent = jsonNullableString(json['nama_parent']);
+    ffb = jsonNullableString(json['ffb']);
+    ktp = jsonNullableString(json['ktp']);
+    kk = jsonNullableString(json['kk']);
+    emrNo = jsonNullableString(json['emr_no']);
   }
 
   Map<String, dynamic> toJson() {
@@ -94,6 +106,10 @@ class LoginOffline {
     data['created_at'] = createdAt;
     data['parent_id'] = parentId;
     data['nama_parent'] = namaParent;
+    data['ffb'] = ffb;
+    data['ktp'] = ktp;
+    data['kk'] = kk;
+    data['emr_no'] = emrNo;
     return data;
   }
 }

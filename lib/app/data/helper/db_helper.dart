@@ -12,7 +12,7 @@ import 'custom_dialog.dart';
 import 'db_result.dart';
 
 class SQLHelper {
-  final _databaseName = "/absensi.db";
+  final _databaseName = "absensi.db";
   SQLHelper._privateConstructor();
   static final SQLHelper instance = SQLHelper._privateConstructor();
 
@@ -30,7 +30,7 @@ class SQLHelper {
     // print('db location : ' + dbPath);
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -60,10 +60,13 @@ class SQLHelper {
         parent_id TEXT,
         nama_parent TEXT,
         ktp TEXT,
+        ffb TEXT,
         kk TEXT,
         npwp TEXT,
         vaksin TEXT,
-        sertifikat TEXT
+        sertifikat TEXT,
+        emr_name TEXT,
+        emr_no TEXT
             )
       """);
     await db.execute("""CREATE TABLE IF NOT EXISTS tbl_cabang(
@@ -294,6 +297,20 @@ class SQLHelper {
         }
       }
     }
+
+    if (oldVersion < 7) {
+      final columns = await db.rawQuery("PRAGMA table_info(tbl_user)");
+
+      final existingColumns = columns.map((e) => e['name'].toString()).toSet();
+
+      const newColumns = ['ffb', 'emr_name', 'emr_no'];
+
+      for (final column in newColumns) {
+        if (!existingColumns.contains(column)) {
+          await db.execute("ALTER TABLE tbl_user ADD COLUMN $column TEXT");
+        }
+      }
+    }
   }
 
   Future<List<LoginOffline>> loginUserOffline(
@@ -493,11 +510,11 @@ class SQLHelper {
     return res.map((e) => ShiftKerja.fromJson(e)).toList();
   }
 
-  Future truncateUser() async {
+  Future truncateUser({required bool toast}) async {
     try {
       Database db = await instance.database;
       await db.delete('tbl_user');
-      return showToast('Data berhasil dihapus');
+      if (toast) return showToast('Data berhasil dihapus');
     } on Exception catch (e) {
       showToast(e.toString());
     }
@@ -756,6 +773,61 @@ class SQLHelper {
     Database db = await database;
     var res = await db.query('tbl_user', where: 'id = ?', whereArgs: [idUser]);
     return res.map((e) => LoginOffline.fromJson(e)).toList();
+  }
+
+  Future<DbResult> checkUserDoc(String id) async {
+    try {
+      final Database db = await instance.database;
+
+      final result = await db.query(
+        'tbl_user',
+        columns: ['ffb', 'ktp', 'kk', 'emr_no'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+
+      if (result.isEmpty) {
+        return DbResult(success: false, message: 'User tidak ditemukan.');
+      }
+
+      final user = result.first;
+      final dokumenKosong = <String>[];
+
+      bool isEmpty(dynamic value) {
+        return value == null || value.toString().trim().isEmpty;
+      }
+
+      if (isEmpty(user['ffb'])) {
+        dokumenKosong.add('Foto Full Body');
+      }
+
+      if (isEmpty(user['ktp'])) {
+        dokumenKosong.add('KTP');
+      }
+
+      if (isEmpty(user['kk'])) {
+        dokumenKosong.add('KK');
+      }
+
+      if (isEmpty(user['emr_no'])) {
+        dokumenKosong.add('Emergency Contact');
+      }
+
+      if (dokumenKosong.isNotEmpty) {
+        return DbResult(
+          success: false,
+          message: 'Dokumen belum lengkap:\n${dokumenKosong.join('\n')}',
+        );
+      }
+
+      return DbResult(success: true, message: 'Dokumen user lengkap.');
+    } catch (e) {
+      return DbResult(
+        success: false,
+        message: 'Gagal mengambil dokumen user: $e',
+      );
+    }
   }
 
   Future<List<Absen>> getAllDataAbsen(

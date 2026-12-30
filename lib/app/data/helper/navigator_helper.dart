@@ -100,6 +100,10 @@ class NotificationNavigation {
   }
 
   static Future<void> handleNotificationMap(Map<String, dynamic> data) async {
+    if (!await _waitForNavigationDependencies()) {
+      return;
+    }
+
     final menu = data['menu'];
     final tgl = data['tgl'];
     final date = DateTime.parse(tgl);
@@ -273,7 +277,11 @@ class NotificationNavigation {
     // debugPrint("Notification clicked: $data");
   }
 
-  static void handleNotificationRm(RemoteMessage message) async {
+  static Future<void> handleNotificationRm(RemoteMessage message) async {
+    if (!await _waitForNavigationDependencies()) {
+      return;
+    }
+
     final menu = message.data['menu'];
     final tgl = message.data['tgl'];
     final date = DateTime.parse(tgl);
@@ -442,5 +450,22 @@ class NotificationNavigation {
     }
 
     // debugPrint("Notification clicked: ${message.data}");
+  }
+
+  static Future<bool> _waitForNavigationDependencies() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 15));
+
+    while (DateTime.now().isBefore(deadline)) {
+      if (Get.isRegistered<LoginController>() &&
+          Get.isRegistered<HomeController>()) {
+        return true;
+      }
+
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
+    debugPrint('NOTIFICATION ERROR: Controller belum siap setelah 15 detik');
+
+    return false;
   }
 }

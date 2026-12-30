@@ -236,13 +236,24 @@ class ServiceApi {
     }
   }
 
-  Future<bool> addUpdatePegawai(Map<String, dynamic> data, String mode) async {
+  Future<bool> addUpdatePegawai(
+    Map<String, dynamic> data,
+    String mode,
+    bool isDark,
+  ) async {
     try {
       // print("DATA KIRIM:");
       // print(data);
-      var request = http.MultipartRequest(
+
+      final uploadProgress = 0.0.obs;
+      var request = ProgressMultipartRequest(
         'POST',
         Uri.parse('${goBaseUrl}add_user'),
+        onProgress: (sent, total) {
+          if (total > 0) {
+            uploadProgress.value = (sent / total).clamp(0.0, 1.0);
+          }
+        },
       );
 
       // request.headers.addAll(headers);
@@ -372,9 +383,39 @@ class ServiceApi {
         } else {}
       }
 
-      var res = await request.send().timeout(const Duration(seconds: 20));
-      var responseBytes = await res.stream.toBytes();
-      var responseString = utf8.decode(responseBytes);
+      final fileCount = request.files.length;
+
+      final totalBytes = request.files.fold<int>(
+        0,
+        (total, file) => total + file.length,
+      );
+
+      final totalSizeMB = totalBytes / (1024 * 1024);
+
+      final fileNames =
+          request.files
+              .map(
+                (file) =>
+                    '${file.filename} (${(file.length / 1024 / 1024).toStringAsFixed(2)} MB)',
+              )
+              .toList();
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+
+      uploadDialog(
+        isDark: isDark,
+        fileCount: fileCount,
+        totalSizeMB: totalSizeMB,
+        fileNames: fileNames,
+        progress: uploadProgress,
+      );
+
+      final res = await request.send().timeout(const Duration(seconds: 50));
+      final responseBytes = await res.stream.toBytes().timeout(
+        const Duration(seconds: 30),
+      );
+      final responseString = utf8.decode(responseBytes);
 
       //debug
       // debugPrint("response code: ${res.statusCode}");
@@ -405,6 +446,10 @@ class ServiceApi {
       // print(stacktrace);
       lastMessage = e.toString();
       return false;
+    } finally {
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
     }
   }
 
@@ -2065,5 +2110,32 @@ class ServiceApi {
       debugPrint('deleteFcmToken error: $e');
       return false;
     }
+  }
+}
+
+class ProgressMultipartRequest extends http.MultipartRequest {
+  ProgressMultipartRequest(super.method, super.url, {required this.onProgress});
+
+  final void Function(int sent, int total) onProgress;
+
+  @override
+  http.ByteStream finalize() {
+    final stream = super.finalize();
+    final total = contentLength;
+    int sent = 0;
+
+    final progressStream = stream.transform(
+      StreamTransformer<List<int>, List<int>>.fromHandlers(
+        handleData: (chunk, sink) {
+          sent += chunk.length;
+
+          onProgress(sent, total);
+
+          sink.add(chunk);
+        },
+      ),
+    );
+
+    return http.ByteStream(progressStream);
   }
 }

@@ -233,12 +233,10 @@ void promptDialog({
   ).show();
 }
 
-loadingDialog(msg, String? msg2, bool isDark) {
+Future<void> loadingDialog(msg, String? msg2, bool isDark) async {
   Get.defaultDialog(
     title: '',
-    onWillPop: () async {
-      return false;
-    },
+    onWillPop: () async => false,
     backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
     content: Center(
       child: Column(
@@ -255,6 +253,7 @@ loadingDialog(msg, String? msg2, bool isDark) {
     ),
     barrierDismissible: false,
   );
+  await WidgetsBinding.instance.endOfFrame;
 }
 
 loadingWithIcon() {
@@ -285,4 +284,115 @@ void closeLoading() {
   while (Get.isDialogOpen ?? false) {
     Get.back();
   }
+}
+
+void uploadDialog({
+  required bool isDark,
+  required int fileCount,
+  required double totalSizeMB,
+  required List<String> fileNames,
+  required RxDouble progress,
+}) {
+  Get.dialog(
+    PopScope(
+      canPop: false,
+      child: AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+        title: const Text('Uploading Files', textAlign: TextAlign.center),
+        content: Obx(() {
+          final percent = (progress.value * 100).toStringAsFixed(0);
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Center(child: CircularProgressIndicator()),
+
+              const SizedBox(height: 20),
+
+              Center(
+                child: Text(
+                  '$percent%',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              LinearProgressIndicator(
+                value: progress.value,
+                minHeight: 10,
+                borderRadius: BorderRadius.circular(10),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Informasi upload
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Jumlah file', style: TextStyle(fontSize: 13)),
+                  Text(
+                    '$fileCount file',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 6),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Total ukuran', style: TextStyle(fontSize: 13)),
+                  Text(
+                    '${totalSizeMB.toStringAsFixed(2)} MB',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              const Divider(),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'File yang diupload',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 8),
+
+              ...fileNames.map(
+                (name) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      name,
+                      style: const TextStyle(fontSize: 12),
+                      textAlign: TextAlign.left,
+                      softWrap: true,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    ),
+    barrierDismissible: false,
+  );
 }

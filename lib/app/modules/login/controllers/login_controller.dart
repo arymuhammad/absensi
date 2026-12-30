@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:crypto/crypto.dart';
+import '../../../data/helper/db_helper.dart';
 import '../../../services/service_api.dart';
 import '../../../data/model/login_model.dart';
 import '../../absen/controllers/absen_controller.dart';
@@ -140,39 +141,44 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
         isAuth.value = await pref.setBool("is_login", true);
         // isAuth.value = true;
 
-        // await SQLHelper.instance
-        //     .getDataUser(response.data!.id!)
-        //     .then((data) => userSqlite.value = data);
+        await SQLHelper.instance
+            .getDataUser(response.data!.id!)
+            .then((data) => userSqlite.value = data);
 
-        // if (userSqlite.isEmpty) {
-        //   //insert user data to sqlite
-        //   await SQLHelper.instance.insertDataUser(
-        //     LoginOffline(
-        //       id: '${response.data!.id}',
-        //       nama: '${response.data!.nama}',
-        //       namaCabang: '${response.data!.namaCabang}',
-        //       nik: '${response.data!.nik}',
-        //       noTelp: '${response.data!.noTelp}',
-        //       levelUser: '${response.data!.levelUser}',
-        //       foto: '${response.data!.foto}',
-        //       lat: '${response.data!.lat}',
-        //       long: '${response.data!.long}',
-        //       kodeCabang: '${response.data!.kodeCabang}',
-        //       level: '${response.data!.level}',
-        //       username: '${response.data!.username}',
-        //       password: '${response.data!.password}',
-        //       areaCover: '${response.data!.areaCover}',
-        //       visit: '${response.data!.visit}',
-        //       cekStok: '${response.data!.cekStok}',
-        //       idRegion: '${response.data!.idRegion}',
-        //       leaveBalance: '${response.data!.leaveBalance}',
-        //       createdAt: '${response.data!.createdAt}',
-        //       parentId: '${response.data!.parentId}',
-        //       namaParent: '${response.data!.namaParent}',
-        //     ),
-        //   );
-        //   //end of insert statement
-        // }
+        if (userSqlite.isNotEmpty) {
+          await SQLHelper.instance.truncateUser(toast: false);
+        }
+        //insert user data to sqlite
+        await SQLHelper.instance.insertDataUser(
+          LoginOffline(
+            id: '${response.data!.id}',
+            nama: '${response.data!.nama}',
+            namaCabang: '${response.data!.namaCabang}',
+            nik: '${response.data!.nik}',
+            noTelp: '${response.data!.noTelp}',
+            levelUser: '${response.data!.levelUser}',
+            foto: '${response.data!.foto}',
+            lat: '${response.data!.lat}',
+            long: '${response.data!.long}',
+            kodeCabang: '${response.data!.kodeCabang}',
+            level: '${response.data!.level}',
+            username: '${response.data!.username}',
+            password: '${response.data!.password}',
+            areaCover: '${response.data!.areaCover}',
+            visit: '${response.data!.visit}',
+            cekStok: '${response.data!.cekStok}',
+            idRegion: '${response.data!.idRegion}',
+            leaveBalance: '${response.data!.leaveBalance}',
+            createdAt: '${response.data!.createdAt}',
+            parentId: '${response.data!.parentId}',
+            namaParent: '${response.data!.namaParent}',
+            ffb: '${response.data!.ffb}',
+            ktp: '${response.data!.ktp}',
+            kk: '${response.data!.kk}',
+            emrNo: '${response.data!.emrNo}',
+          ),
+        );
+        //end of insert statement
 
         username.clear();
         password.clear();
@@ -242,7 +248,6 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
     logUser.value = Data();
     isAuth.value = false;
 
-
     // Hapus controller milik sesi sebelumnya.
     if (Get.isRegistered<HomeController>()) {
       Get.delete<HomeController>(force: true);
@@ -256,8 +261,6 @@ class LoginController extends GetxController with GetTickerProviderStateMixin {
       Get.delete<PaySlipController>(force: true);
     }
   }
-
-  
 
   String computeUserChecksum(Data user) {
     // Gabungkan semua field yang ingin dibandingkan menjadi 1 string

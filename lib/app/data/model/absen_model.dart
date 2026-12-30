@@ -22,7 +22,7 @@ class Absen {
   String? devInfo;
   String? devInfo2;
   String? statusSync;
-  bool? isLocal;
+  bool isLocal = false;
 
   Absen({
     this.idUser,
@@ -46,7 +46,7 @@ class Absen {
     this.devInfo,
     this.devInfo2,
     this.statusSync,
-    this.isLocal,
+    this.isLocal = false,
   });
 
   Absen.fromJson(Map<String, dynamic> json) {
@@ -71,8 +71,7 @@ class Absen {
     devInfo = jsonNullableString(json['device_info']);
     devInfo2 = jsonNullableString(json['device_info2']);
     statusSync = jsonNullableString(json['status_sync']);
-
-    isLocal = json['isLocal'] is bool ? json['isLocal'] as bool : null;
+    isLocal = json['isLocal'] == true;
   }
 
   Map<String, dynamic> toJson() {

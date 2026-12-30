@@ -467,7 +467,7 @@ class BackupView extends GetView {
                           onPressed: () async {
                             await SQLHelper.instance.truncateCabang();
                             await SQLHelper.instance.truncateShift();
-                            await SQLHelper.instance.truncateUser();
+                            await SQLHelper.instance.truncateUser(toast: true);
                             await SQLHelper.instance.truncateAbsen();
                             await SQLHelper.instance.truncateVisit();
                             await SQLHelper.instance.truncateLevel();

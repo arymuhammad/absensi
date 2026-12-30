@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../data/helper/db_helper.dart';
 import '../../../../data/model/login_model.dart';
-import '../../../../data/model/user_doc_check_model.dart';
 import '../../controllers/absen_controller.dart';
 import '../widget/check_in.dart';
 import '../widget/check_out.dart';
@@ -149,10 +149,27 @@ Future<DbResult?> _validateUserDocuments({
   // Tampilkan loading.
   loadingDialog('reviewing user documents', '', isDark);
 
-  UserDocCheckModel? response;
+  DbResult? result;
 
   try {
-    response = await controller.checkDokumen(data.id ?? '');
+    final online = await controller.isOnline();
+
+    if (online) {
+      // Pengecekan melalui backend Go.
+      final response = await controller.checkDokumen(data.id ?? '');
+
+      if (response == null) {
+        result = DbResult.error("Gagal memeriksa dokumen user.");
+      } else {
+        result = DbResult(success: response.success, message: response.message);
+      }
+    } else {
+      // Pengecekan langsung melalui SQLite.
+      result = await SQLHelper.instance.checkUserDoc(data.id ?? '');
+      // print('OFFLINE');
+    }
+  } catch (e) {
+    result = DbResult.error("Gagal memeriksa dokumen user: $e");
   } finally {
     // Tutup loading setelah API selesai.
     if (Get.isDialogOpen ?? false) {
@@ -160,17 +177,13 @@ Future<DbResult?> _validateUserDocuments({
     }
   }
 
-  if (response == null) {
-    return DbResult.error("Gagal memeriksa dokumen user.");
-  }
-
   // Dokumen lengkap, proses boleh dilanjutkan.
-  if (response.success) {
+  if (result.success) {
     return null;
   }
 
   // Format daftar dokumen yang belum lengkap.
-  final dokumen = response.message
+  final dokumen = result.message
       .replaceFirst('Dokumen belum lengkap:', '')
       .trim()
       .split('\n')
@@ -188,5 +201,5 @@ Future<DbResult?> _validateUserDocuments({
         '$dokumen',
   );
 
-  return DbResult.error(response.message);
+  return DbResult.error(result.message);
 }

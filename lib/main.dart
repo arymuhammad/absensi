@@ -168,6 +168,10 @@ void main() async {
   // print("STEP 1");
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  // Registrasi controller sebelum inisialisasi notifikasi.
+  Get.put(LoginController(), permanent: true);
+  final themeC = Get.put(ThemeController(), permanent: true);
+
   await FirebaseMessaging.instance.requestPermission(
     alert: true,
     badge: true,
@@ -201,10 +205,6 @@ void main() async {
   if (initialMessage != null) {
     pendingNotification = initialMessage;
   }
-
-  Get.put(LoginController(), permanent: true);
-
-  final themeC = Get.put(ThemeController(), permanent: true);
 
   FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
     try {

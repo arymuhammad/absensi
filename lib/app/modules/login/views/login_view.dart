@@ -265,7 +265,9 @@ class LoginView extends GetView<LoginController> {
                                   "Mohon menunggu",
                                   isDark,
                                 );
-                                await SQLHelper.instance.truncateUser();
+                                await SQLHelper.instance.truncateUser(
+                                  toast: true,
+                                );
                                 Get.back();
                               },
                               child: Row(

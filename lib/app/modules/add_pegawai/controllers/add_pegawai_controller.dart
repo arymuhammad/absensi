@@ -408,7 +408,7 @@ class AddPegawaiController extends GetxController {
             } else {
               // succesDialog(context, "N", "Data berhasil disimpan", DialogType.success, 'SUKSES');
               final api = ServiceApi();
-              final isSuccess = await api.addUpdatePegawai(data, mode);
+              final isSuccess = await api.addUpdatePegawai(data, mode, isDark);
               if (!isSuccess) {
                 Get.back(); // tutup loading
                 failedDialog(
@@ -467,7 +467,7 @@ class AddPegawaiController extends GetxController {
               return false;
             } else {
               final api = ServiceApi();
-              final isSuccess = await api.addUpdatePegawai(data, mode);
+              final isSuccess = await api.addUpdatePegawai(data, mode, isDark);
               if (!isSuccess) {
                 Get.back(); // tutup loading
                 failedDialog(
@@ -560,7 +560,7 @@ class AddPegawaiController extends GetxController {
             return false;
           } else {
             final api = ServiceApi();
-            final isSuccess = await api.addUpdatePegawai(data, mode);
+            final isSuccess = await api.addUpdatePegawai(data, mode, isDark);
             if (!isSuccess) {
               Get.back(); // tutup loading
 
@@ -630,45 +630,47 @@ class AddPegawaiController extends GetxController {
               );
               logC.logUser.value = newUsr;
 
+              SQLHelper.instance.updateDataUser(
+                // {
+                //   "nama": name.text != "" ? name.text : dataUser.nama,
+                //   "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
+                //   "kode_cabang":
+                //       selectedCabang.value != ""
+                //           ? selectedCabang.value
+                //           : dataUser.kodeCabang,
+                //   "nama_cabang":
+                //       cabangName.value != ""
+                //           ? cabangName.value
+                //           : dataUser.namaCabang,
+                //   "lat": newUsr.lat!,
+                //   "long": newUsr.long!,
+                //   "area_coverage": newUsr.areaCover!,
+                //   "level":
+                //       selectedLevel.value != ""
+                //           ? selectedLevel.value
+                //           : dataUser.level,
+                //   "level_user":
+                //       levelName.value != ""
+                //           ? levelName.value
+                //           : dataUser.levelUser,
+                //   "foto": image!.path,
+                //   "visit": newUsr.visit!,
+                //   "parent_id": newUsr.parentId!,
+                //   "cek_stok":
+                //       cekStok.value != "" ? cekStok.value : dataUser.cekStok,
+                //   "created_at":
+                //       joinDate.text.isNotEmpty
+                //           ? joinDate.text
+                //           : dataUser.createdAt,
+                // },
+                newUsr.toJson(),
+                dataUser.id!,
+                dataUser.username!,
+              );
               logC.refresh();
             }
             //start update local db for tbl_user
-            SQLHelper.instance.updateDataUser(
-              {
-                "nama": name.text != "" ? name.text : dataUser.nama,
-                "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
-                "kode_cabang":
-                    selectedCabang.value != ""
-                        ? selectedCabang.value
-                        : dataUser.kodeCabang,
-                "nama_cabang":
-                    cabangName.value != ""
-                        ? cabangName.value
-                        : dataUser.namaCabang,
-                "lat": newUsr.lat!,
-                "long": newUsr.long!,
-                "area_coverage": newUsr.areaCover!,
-                "level":
-                    selectedLevel.value != ""
-                        ? selectedLevel.value
-                        : dataUser.level,
-                "level_user":
-                    levelName.value != ""
-                        ? levelName.value
-                        : dataUser.levelUser,
-                "foto": image!.path,
-                "visit": newUsr.visit!,
-                "parent_id": newUsr.parentId!,
-                "cek_stok":
-                    cekStok.value != "" ? cekStok.value : dataUser.cekStok,
-                "created_at":
-                    joinDate.text.isNotEmpty
-                        ? joinDate.text
-                        : dataUser.createdAt,
-              },
-              dataUser.id!,
-              dataUser.username!,
-            );
+
             //end of update
 
             // Get.back();
@@ -759,7 +761,7 @@ class AddPegawaiController extends GetxController {
             // loadingDialog("updating data", "");
             // print(data);
             final api = ServiceApi();
-            final isSuccess = await api.addUpdatePegawai(data, mode);
+            final isSuccess = await api.addUpdatePegawai(data, mode, isDark);
             if (!isSuccess) {
               Get.back(); // tutup loading
               if (api.lastType == 'document') {
@@ -828,42 +830,44 @@ class AddPegawaiController extends GetxController {
               );
               logC.logUser.value = newUsr;
 
+              SQLHelper.instance.updateDataUser(
+                // {
+                //   "nama": name.text != "" ? name.text : dataUser.nama,
+                //   "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
+                //   "kode_cabang":
+                //       selectedCabang.value != ""
+                //           ? selectedCabang.value
+                //           : dataUser.kodeCabang,
+                //   "nama_cabang":
+                //       cabangName.value != ""
+                //           ? cabangName.value
+                //           : dataUser.namaCabang,
+                //   "lat": newUsr.lat!,
+                //   "long": newUsr.long!,
+                //   "area_coverage": newUsr.areaCover!,
+                //   "level":
+                //       selectedLevel.value != ""
+                //           ? selectedLevel.value
+                //           : dataUser.level,
+                //   "level_user":
+                //       levelName.value != ""
+                //           ? levelName.value
+                //           : dataUser.levelUser,
+                //   "visit": newUsr.visit!,
+                //   "parent_id": newUsr.parentId!,
+                //   "cek_stok":
+                //       cekStok.value != "" ? cekStok.value : dataUser.cekStok,
+                //   "created_at":
+                //       joinDate.text.isNotEmpty ? joinDate.text : newUsr.createdAt,
+                // },
+                newUsr.toJson(),
+                dataUser.id!,
+                dataUser.username!,
+              );
               logC.refresh();
             }
             //start update local db for tbl_user
-            SQLHelper.instance.updateDataUser(
-              {
-                "nama": name.text != "" ? name.text : dataUser.nama,
-                "no_telp": inputTelp.isNotEmpty ? inputTelp : oldTelp,
-                "kode_cabang":
-                    selectedCabang.value != ""
-                        ? selectedCabang.value
-                        : dataUser.kodeCabang,
-                "nama_cabang":
-                    cabangName.value != ""
-                        ? cabangName.value
-                        : dataUser.namaCabang,
-                "lat": newUsr.lat!,
-                "long": newUsr.long!,
-                "area_coverage": newUsr.areaCover!,
-                "level":
-                    selectedLevel.value != ""
-                        ? selectedLevel.value
-                        : dataUser.level,
-                "level_user":
-                    levelName.value != ""
-                        ? levelName.value
-                        : dataUser.levelUser,
-                "visit": newUsr.visit!,
-                "parent_id": newUsr.parentId!,
-                "cek_stok":
-                    cekStok.value != "" ? cekStok.value : dataUser.cekStok,
-                "created_at":
-                    joinDate.text.isNotEmpty ? joinDate.text : newUsr.createdAt,
-              },
-              dataUser.id!,
-              dataUser.username!,
-            );
+
             //end of update
 
             newPhone.value = telp.text;
@@ -1085,40 +1089,39 @@ class AddPegawaiController extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('userDataLogin', jsonEncode(newUsr.toJson()));
       logC.logUser.value = newUsr;
-
+      SQLHelper.instance.updateDataUser(
+        {
+          // "nama": name.text != "" ? name.text : userData.nama,
+          // "no_telp": telp.text != "" ? telp.text : userData.noTelp,
+          // "kode_cabang":
+          //     selectedCabang.value != ""
+          //         ? selectedCabang.value
+          //         : userData.kodeCabang,
+          // "nama_cabang":
+          //     cabangName.value != ""
+          //         ? cabangName.value
+          //         : userData.namaCabang,
+          // "lat": newUsr.lat!,
+          // "long": newUsr.long!,
+          // "area_coverage": newUsr.areaCover!,
+          // "level":
+          //     selectedLevel.value != ""
+          //         ? selectedLevel.value
+          //         : userData.level,
+          // "level_user":
+          //     levelName.value != "" ? levelName.value : userData.levelUser,
+          // "visit": newUsr.visit!,
+          // "parent_id": newUsr.parentId!,
+          // "cek_stok":
+          //     cekStok.value != "" ? cekStok.value : userData.cekStok,
+          "nik": newUsr.nik,
+        },
+        userData.id!,
+        userData.username!,
+      );
       logC.refresh();
     }
     //start update local db for tbl_user
-    SQLHelper.instance.updateDataUser(
-      {
-        // "nama": name.text != "" ? name.text : userData.nama,
-        // "no_telp": telp.text != "" ? telp.text : userData.noTelp,
-        // "kode_cabang":
-        //     selectedCabang.value != ""
-        //         ? selectedCabang.value
-        //         : userData.kodeCabang,
-        // "nama_cabang":
-        //     cabangName.value != ""
-        //         ? cabangName.value
-        //         : userData.namaCabang,
-        // "lat": newUsr.lat!,
-        // "long": newUsr.long!,
-        // "area_coverage": newUsr.areaCover!,
-        // "level":
-        //     selectedLevel.value != ""
-        //         ? selectedLevel.value
-        //         : userData.level,
-        // "level_user":
-        //     levelName.value != "" ? levelName.value : userData.levelUser,
-        // "visit": newUsr.visit!,
-        // "parent_id": newUsr.parentId!,
-        // "cek_stok":
-        //     cekStok.value != "" ? cekStok.value : userData.cekStok,
-        "nik": newUsr.nik,
-      },
-      userData.id!,
-      userData.username!,
-    );
   }
 
   Future<void> getLastUserData({required Data dataUser}) async {
